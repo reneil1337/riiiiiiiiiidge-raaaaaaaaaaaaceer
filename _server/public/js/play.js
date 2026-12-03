@@ -4,7 +4,7 @@
  * /emulator/data/, the disc image is served from /rom/, BIOS from /bios/.
  *
  * URL parameters (all optional):
- *   ?game=r4|rage          pick a title (default r4)
+ *   ?game=r4|rage|ridge|rrr  pick a title (default r4)
  *   ?bios=openbios|hle     BIOS choice (default openbios)
  *   ?bios=/bios/foo.bin    explicit BIOS url
  *   ?cue=auto|direct|file  auto-cue (default), raw BIN, or the real .cue
@@ -22,8 +22,8 @@
   'use strict';
 
   // ---------------------------------------------------------------------
-  // Game manifest. Rage Racer is a placeholder until its ROM is dropped
-  // into the disc folder with the name below.
+  // Game manifest. Every entry maps to one CHD under `disc/`; the selector
+  // and the disc deck are generated from this map.
   // ---------------------------------------------------------------------
   const GAMES = {
     r4: {
@@ -62,6 +62,18 @@
       cue: '',
       bios: '/bios/openbios.bin',
       bytes: 309882296,
+      available: true,
+    },
+    rrr: {
+      id: 7,
+      name: 'Ridge Racer Revolution',
+      subtitle: 'RIDGE RACER REVOLUTION',
+      region: 'USA',
+      // 1996 USA release (SLUS-00214), 20-track disc: 1 data + 19 audio.
+      rom: '/rom/ridge-racer-revolution.chd',
+      cue: '',
+      bios: '/bios/openbios.bin',
+      bytes: 529522159,
       available: true,
     },
   };
@@ -876,6 +888,7 @@
     r4: 'RIDGE RACER <em>TYPE 4</em>',
     rage: 'RAGE <em>RACER</em>',
     ridge: 'RIDGE <em>RACER</em>',
+    rrr: 'RIDGE RACER <em>REVOLUTION</em>',
   }[gameKey] || 'RIDGE RACER <em>TYPE 4</em>';
   if (brandGame) brandGame.innerHTML = brandLabel;
   document.title = `${game.name} // Native Browser`;

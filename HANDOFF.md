@@ -1,6 +1,6 @@
 # RIDGE RACER TYPE 4 — SESSION HANDOFF
 
-**Date:** 2026-11-06  
+**Date:** 2026-11-06 (updated 2026-12-03 for Ridge Racer Revolution)  
 **Workspace:** `<repo>`  
 **Purpose:** Everything the next session needs to continue the cabinet, the docs, and the direct 2P build.
 
@@ -14,6 +14,29 @@ Read in this order:
 
 ---
 
+## 0. 2026-12-03 — Ridge Racer Revolution added
+
+- ROM: `Ridge Racer Revolution (USA).7z` from the SMB library, 583,181,862
+  bytes, archive SHA-256 `b3f242e2189108805c2f1c64f9f467a3967dcd0fa9c460547b1b8eb4ec1d6327`.
+- Disc: `disc/ridge-racer-revolution.chd`, 529,522,159 bytes, serial
+  `SLUS-00214`, `chdman verify` raw+overall SHA1 successful. Netplay trim:
+  `disc/ridge-racer-revolution-net.chd`, 488,012,927 bytes (Name Entry and
+  Ending CDDA removed) because EmulatorJS 4.3 fails above ~500 MB; verified on
+  `/play-net?game=rrr`.
+- New key `rrr` / EJS id 7 / room prefix `RRR`. Playable at
+  `/play?game=rrr`; booted to the Galaga '88 **PRESS START BUTTON** screen in
+  the browser (505 MB ROM, 3.4 s, 0 page errors).
+- Lounge: `mp-games.json` entry is `shared-car`, `macro: manual`, 3 courses
+  (Sunset Drive, Crystal Coast Highway, EX Revolution Road), 4 original cars,
+  `ghost: false` (live only). `mp-games-probe.mjs` is now **17/17** with the
+  `rrr` 3/4 roll.
+- Music: 19 CDDA tracks extracted to `_server/public/music/rrr/`, manifest is
+  now 76 tracks.
+- Docs: `docs/pages/games/ridge-racer-revolution.mdx` + nav; README,
+  START-HERE, `_server/README.md` and AGENTS updated.
+
+---
+
 ## 1. Current state at a glance
 
 The cabinet is live on **port 8080** and the netplay relay on **3010**.
@@ -22,14 +45,14 @@ The cabinet is live on **port 8080** and the netplay relay on **3010**.
 |---|---|---|
 | `/` | R4 cabinet **ENTER** login shell (parent-owned audio) | Working; refresh always returns to ENTER |
 | `/welcome` | **WELCOME TO RIDGE CITY** hub after ENTER | Working |
-| `/games` | Machine check for all three discs | Working |
-| `/multiplayer` | **2P LOUNGE**: 4-char room, DISC selector (r4/rage/ridge), DRIVE `LIVE`/`GHOST` + TURN selectors, four teams, both READY, server-rolled plan | `harness-verified` 33/33 lounge UI (R4) + 32/32 multi-disc lounge UI + 36/36 ghost lounge UI; `/mp` 16/16 multi-disc, 22/22 R4 transport |
+| `/games` | Machine check for all four discs | Working |
+| `/multiplayer` | **2P LOUNGE**: 4-char room, DISC selector (r4/rage/ridge/rrr), DRIVE `LIVE`/`GHOST` + TURN selectors, four teams, both READY, server-rolled plan | `harness-verified` 33/33 lounge UI (R4) + 32/32 multi-disc lounge UI + 36/36 ghost lounge UI; `/mp` 17/17 multi-disc, 22/22 R4 transport |
 | `/race-day` | **RACE DAY**: 50-seat mass start, LFG queue, parties of 2, live standings, results | `harness-verified` 12/12 protocol, 41/41 two-browser; 550 synthetic sockets load-probed |
 | `/play` | Standalone browser player (own ENTER gate) | Working |
-| `/play-net` | EmulatorJS netplay page + auto host/join + host macro (R4) / manual shared car (Rage/Ridge) / ghost tape replay + live ghost (Rage/Ridge) | R4: `harness-verified host-only` 6/6, `harness-verified two-browser` 40/40; Rage/Ridge `netplay transport; in-game mode unverified`; ghost: `harness-verified ghost replay (sequential)` 40/40 + `harness-verified ghost rendered (in-game)` 36/36 |
+| `/play-net` | EmulatorJS netplay page + auto host/join + host macro (R4) / manual shared car (Rage/Ridge/Revolution) / ghost tape replay + live ghost (Rage/Ridge) | R4: `harness-verified host-only` 6/6, `harness-verified two-browser` 40/40; Rage/Ridge/Revolution `netplay transport; in-game mode unverified`; ghost: `harness-verified ghost replay (sequential)` 40/40 + `harness-verified ghost rendered (in-game)` 36/36 |
 | `/lobby` | Original lobby + native host-stream fallback | Present |
 | `/docs` | Zudoku field manual (built to `docs/dist/docs`) | Served; rebuild + relink after page changes |
-| `/music` + `/api/music` | Extracted soundtrack + generated manifest | 57 tracks, manifest generated |
+| `/music` + `/api/music` | Extracted soundtrack + generated manifest | 76 tracks, manifest generated |
 | `/mp` (WebSocket) | Lobby transport for `/multiplayer` | Restarted 2026-11-06; serves the 20 s heartbeat, host promotion and stale-room sweep |
 
 Processes seen in this workspace:
@@ -390,7 +413,7 @@ Honest limits (quote these, not the headline):
 
 ### 2.11 Multi-disc 2P lounge (Rage/Ridge shared car, 2026-11-06)
 
-The lounge now covers all three discs instead of R4 only. The disc truth did not
+The lounge now covers all four discs instead of R4 only. The disc truth did not
 change: **only R4 has a real two-car VS Battle**. Rage Racer and Ridge Racer
 1994 are single-player discs, so their 2P mode is a **shared car** — the host
 starts a normal single-player race by hand and the guest pad is merged onto the
@@ -415,7 +438,7 @@ _server/public/js/play-net.js       fetches /mp-games.json; per-disc plan lists/
                                         host remap 1 -> 0 via functions.simulateInput;
                                         guest live in shared-car; 2P VS / 2P SHARED brand
 _server/public/js/enter.js          shell handoff appends &game=; rematch keeps the disc
-_server/mp-games-probe.mjs         NEW  raw /mp + manifest harness (16/16)
+_server/mp-games-probe.mjs         NEW  raw /mp + manifest harness (17/17)
 _server/test-mp-games-ui.mjs       NEW  two-browser disc-selector/takeover harness (32/32)
 ```
 
@@ -454,7 +477,7 @@ Evidence for this change:
 
 | Harness | Result | Evidence |
 |---|---|---|
-| `_server/mp-games-probe.mjs` | **16/16** — `/mp-games.json` shape, per-disc rolls (r4 8/8, rage 4/4, ridge 1/4), room/list `game`+`mode`, host-only `setgame`, guest adoption, invalid-key fallback, unchanged R4 `race` shape, identical payloads, cleanup. Spawns its own `:8097` (never `:8080`); no browser | `_runtime/mp-games.json` |
+| `_server/mp-games-probe.mjs` | **17/17** — `/mp-games.json` shape, per-disc rolls (r4 8/8, rage 4/4, ridge 1/4, rrr 3/4), room/list `game`+`mode`, host-only `setgame`, guest adoption, invalid-key fallback, unchanged R4 `race` shape, identical payloads, cleanup. Spawns its own `:8097` (never `:8080`); no browser | `_runtime/mp-games.json` |
 | `_server/test-mp-games-ui.mjs` | **32/32** — two browsers: RAGE and RIDGE select/create/join/host disc change/READY/GO, both handoffs carry `game=`, shared-car overlay + one car line, R4 regression (VS card + two cars + `game=r4`), `?game=` deep link, `localStorage` persistence, 390×844 overflow. `/play-net` held, so no emulator boot | `_runtime/mp-games-ui.json`, `_runtime/mp-games-lounge-host.png`, `mp-games-lounge-mobile.png`, `mp-games-grid-rage.png`, `mp-games-grid-ridge.png` |
 | `_server/test-mp-shared-car.mjs` | **14/14 host-only** — the real Rage core boots, `mode=shared-car`/`macro=manual`, plan clamps to 4/4, room `RAGE-TEST`, brand `2P SHARED`, no R4 menu stage, and the `player 1 → 0` remap installs and counts a press. One browser, no guest, **no live drive** | `_runtime/mp-shared-car.json`, `_runtime/mp-shared-car-rage.png` |
 | `_server/mp-ws-probe.mjs` | **22/22 unchanged** — the legacy R4 probe (no `game`) still gets the same R4 `race` shape; re-run 2026-11-06 16:16 against the restarted `:8080` | `_runtime/mp-lobby-ws.json` |
@@ -466,7 +489,7 @@ cabinet, so the live `:8080` is not restarted):
 
 ```powershell
 cd _server
-node mp-games-probe.mjs        # 16/16 -> _runtime/mp-games.json
+node mp-games-probe.mjs        # 17/17 -> _runtime/mp-games.json
 node test-mp-games-ui.mjs      # 32/32 -> _runtime/mp-games-ui.json + 4 screenshots
 node test-mp-shared-car.mjs    # 14/14 host-only -> _runtime/mp-shared-car.json
 node mp-ws-probe.mjs           # 22/22 R4 regression -> _runtime/mp-lobby-ws.json
@@ -620,7 +643,7 @@ Evidence for this change:
 | `_server/test-mp-ghost-replay.mjs` | **40/40** — Ridge: 161×40 synthetic tape staged in a zeroed BSS run with the applier pointer repointed, replay reached (8→9), live car pose equal to the tape on every sampled frame (53–54 samples, 27 distinct playback frames) and 322/322 peer samples, mirrored peer tape changes the rendered frame; Rage: real TA run captured, scene-12 arm → scene 17 (no poke), 107/107 pose samples, mirrored-tape frame change; turn gate both ways; IndexedDB reopen; `mpGhost=live`/R4/ghost-guest paths off; no page errors | `_runtime/mp-ghost-replay.json`, `_runtime/mp-ghost-ridge-replay*.png`, `_runtime/mp-ghost-rage-{menu,select,race,scene17,replay,frozen-a,frozen-b}.png` |
 | `_server/test-mp-live-ghost.mjs` | **36/36** — own `:8088` cabinet, one real host core per disc, synthetic tapes: Rage GP stub `0x801F4700` (324 B / 81 words) and Ridge stub `0x801EA610` (208 B / 52 words) read back byte-identical; the shipped words `0x27BDFFD8` / `0x0C0092E3` are repointed only inside the race (toggles 2); the ghost slot (`0x801F4194` / `0x801EDA10`) carries the tape pose **16/16** on both discs; the A/B frame delta beats the noise floor (Rage 1118 cells / 16.17 % vs 0; Ridge 846 / 12.24 % vs 83); the player still drives (298 / 318 units); the stub survives ~10 s; the Ridge band re-places once; A still captures in the same run (recorder kept); the turn gate is unchanged both ways; `mpLiveGhost` absent → no stub/patch/LIVE row and A reaches its replay (screen 9); `mpGhost=live` and R4 keep B off; 0 page errors; the spawned cabinet is killed and `:8080` re-probed | `_runtime/mp-live-ghost.json`, `_runtime/mp-live-ghost-rage-{off,on}.png`, `_runtime/mp-live-ghost-ridge-{off,on}.png`, `_runtime/mp-live-ghost-a-replay.png` |
 | `_server/test-mp-ghost-lobby.mjs` | **36/36** — two browsers: R4 drive control disabled + unchanged invite/handoff, RIDGE LIVE/GHOST + `rr4.mp.drive`, room `DRIVE GHOST`/host-only `TURN`, guest read-only, rooms-list `GHOST` badge, `DRIVER: GUEST` overlay, both handoffs `mpGhost=ghost&mpTurn=guest`, rematch flips to `turn=host` + same code, `live` regression, 390×844 no overflow, 0 page errors | `_runtime/mp-ghost-lobby.json`, `_runtime/mp-ghost-lobby-{host,overlay,mobile,rematch}.png` |
-| existing 2P suite | **unchanged and green** — 16/16, 32/32, 22/22, 33/33, 30/30, 6/6, 40/40 R4 race | the `mp-*` artifacts in §2.5 / §2.11 |
+| existing 2P suite | **unchanged and green** — 17/17, 32/32, 22/22, 33/33, 30/30, 6/6, 40/40 R4 race | the `mp-*` artifacts in §2.5 / §2.11 |
 
 Commands (each harness spawns and kills its own cabinet; `:8080` is untouched):
 
@@ -777,7 +800,7 @@ Menu automation (empirically calibrated in EJS):
    Consider writing `_runtime/mp-heartbeat.json`.
 7. **Rage/Ridge shared car is unproven in game.** The lounge disc selector,
    host-only `setgame`, guest adoption, `game=` handoff and the player 1 → 0
-   remap exist and are covered by `mp-games-probe.mjs` (16/16) and
+   remap exist and are covered by `mp-games-probe.mjs` (17/17) and
    `test-mp-games-ui.mjs` (32/32), but no harness boots Rage/Ridge on
    `/play-net`. Next step: a two-browser harness that holds nothing, selects
    RAGE, starts a single-player race by hand on the host, presses a pad on the
@@ -950,7 +973,7 @@ _server/src/server.js                 Express/WS, /mp, /race-day, /welcome, /mul
 _server/src/mmo.js                    Race Day event server (/mmo, /api/mmo/status)
 _server/test-mp-lobby-ui.mjs          two-browser lounge UI harness
 _server/mp-ws-probe.mjs               raw /mp WebSocket probe
-_server/mp-games-probe.mjs            multi-disc manifest + /mp probe (16/16)
+_server/mp-games-probe.mjs            multi-disc manifest + /mp probe (17/17)
 _server/test-mp-games-ui.mjs          multi-disc lounge UI/handoff harness (32/32)
 _server/mp-macro-test.mjs             host-only macro harness
 _server/test-mp-race-e2e.mjs          two-browser race harness (guest P2)
@@ -969,7 +992,7 @@ docs/pages/multiplayer/r4-2p.mdx       2P page (must match this file)
 docs/pages/multiplayer/shared-car.mdx  Rage/Ridge shared-car page
 _runtime/mp-lobby-ui*                 lounge UI evidence + screenshots
 _runtime/mp-lobby-ws.json             raw /mp evidence
-_runtime/mp-games.json                multi-disc /mp + manifest evidence (16/16)
+_runtime/mp-games.json                multi-disc /mp + manifest evidence (17/17)
 _runtime/mp-games-ui.json             multi-disc lounge UI evidence (32/32)
 _runtime/mp-games-*.png               disc-selector/shared-car screenshots
 _runtime/mp-macro-evidence.json       macro stages (host-only, 6/6)
@@ -1021,7 +1044,7 @@ Current UX:
 - ENTER starts the R4 intro ("You The One For Me") and opens /welcome (WELCOME TO RIDGE CITY).
 - Shell top bar is the only top bar; it injects CSS into /play* iframes that hides #play-bar/#play-foot.
 - Hub -> GAMES (/games) / 2P LOUNGE (/multiplayer) / PLAY / DOCS (/docs) / LOBBY (/lobby).
-- /multiplayer: 4-char room code, DISC selector (r4/rage/ridge from /mp-games.json), four teams,
+- /multiplayer: 4-char room code, DISC selector (r4/rage/ridge/rrr from /mp-games.json), four teams,
   both READY -> server rolls from that disc's manifest and sends both browsers the same
   /play-net?embedded=1&threads=0&mpRole=..&mpRoom=..&mpRace=..&mpTrackIndex=..&mpCarHost=..&mpCarGuest=..&game=..
   R4 = 2 cars / VS Battle / automatic macro. Rage + Ridge = 1 shared car, manual host start, no macro.
@@ -1031,7 +1054,7 @@ Current UX:
   other seat as `ghost replay (sequential)`; a rematch flips the turn. Rage TA is replay-only.
 
 Evidence already banked (do not redo blindly):
-- 16/16 multi-disc /mp + manifest (per-disc rolls, host-only setgame, guest adoption):
+- 17/17 multi-disc /mp + manifest (per-disc rolls, host-only setgame, guest adoption):
   node mp-games-probe.mjs -> _runtime/mp-games.json
 - 32/32 multi-disc lounge UI (RAGE/RIDGE handoff game=, shared-car overlay, R4 regression):
   node test-mp-games-ui.mjs -> _runtime/mp-games-ui.json + _runtime/mp-games-*.png
@@ -1063,7 +1086,7 @@ Remaining P0:
 3. Restart :8080 after any future /mp edit; run mp-ws-probe.mjs to confirm pong + server ping.
    The :8080 process checked on 2026-11-06 predates the multi-disc /mp (a create with game=rage
    answers a room without game/mode), so restart it before manual DISC-selector testing.
-4. Rage/Ridge shared car is verified only in the lobby (16/16 + 32/32). No harness has driven a live
+4. Rage/Ridge/Revolution shared car is verified only in the lobby (17/17 + 32/32). No harness has driven a live
    shared-car race: label stays `netplay transport; in-game mode unverified`, and no Rage/Ridge menu
    or lap address is claimed.
 5. Ghost has both doors: Route A (post-race native replay) is 40/40 engine + 36/36 lounge; Route B

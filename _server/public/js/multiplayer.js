@@ -82,6 +82,12 @@
       mode: 'shared-car', modeLabel: 'SHARED CAR',
       seatsLabel: 'One car - both pads drive it',
     },
+    rrr: {
+      key: 'rrr', name: 'Ridge Racer Revolution', short: 'RRR',
+      mode: 'shared-car', modeLabel: 'SHARED CAR',
+      seatsLabel: 'One car - both pads drive it',
+      ghost: false,
+    },
   };
   let games = MP_GAMES_FALLBACK;
   let defaultGameKey = 'r4';
@@ -143,8 +149,11 @@
   }
 
   // Ghost/one-car modes only exist on the shared-car discs; R4 is two cars.
+  // Ridge Racer Revolution is shared-car live only (no tape map yet), so its
+  // manifest entry carries `ghost: false`.
   function driveSupported(key) {
-    return gameEntry(key).mode === 'shared-car';
+    const g = gameEntry(key);
+    return g.mode === 'shared-car' && g.ghost !== false;
   }
 
   function renderGameHint() {
@@ -166,24 +175,30 @@
   }
 
   // Start-card segmented control: LIVE | GHOST. Ghost is only selectable on a
-  // shared-car disc, so R4 shows the control disabled with LIVE active.
+  // shared-car disc with a tape map (Rage/Ridge 1994); Revolution is live-only,
+  // and R4 is two cars, so its whole control stays off.
   function renderDriveControls() {
-    const supported = driveSupported(currentGame());
+    const entry = gameEntry(currentGame());
+    const shared = entry.mode === 'shared-car';
+    const ghostCap = shared && entry.ghost !== false;
     if (driveEl) {
-      const shown = supported ? localDrive : 'live';
+      const shown = ghostCap ? localDrive : 'live';
       for (const btn of driveEl.querySelectorAll('[data-drive]')) {
+        const isGhost = btn.dataset.drive === 'ghost';
         const on = btn.dataset.drive === shown;
         btn.setAttribute('aria-pressed', String(on));
         btn.classList.toggle('is-on', on);
-        btn.disabled = !supported || !!room;
-        btn.title = supported
-          ? (room ? 'This room already has a drive. LEAVE to start another.' : '')
-          : 'Ghost is a shared-car disc mode: choose Rage Racer or Ridge Racer 1994.';
+        btn.disabled = !!room || (isGhost ? !ghostCap : !shared);
+        btn.title = room
+          ? 'This room already has a drive. LEAVE to start another.'
+          : (isGhost
+            ? (ghostCap ? '' : 'Ghost needs a tape map: choose Rage Racer or Ridge Racer 1994.')
+            : (shared ? '' : 'R4 runs two cars (VS Battle).'));
       }
     }
     if (driveFieldEl) {
-      driveFieldEl.classList.toggle('is-off', !supported);
-      driveFieldEl.title = supported ? '' : 'R4 is two cars (VS Battle) - ghost needs Rage or Ridge.';
+      driveFieldEl.classList.toggle('is-off', !shared);
+      driveFieldEl.title = shared ? '' : 'R4 is two cars - choose a shared-car disc for one car.';
     }
     renderGameHint();
   }

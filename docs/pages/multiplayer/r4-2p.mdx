@@ -233,7 +233,7 @@ names are parsed by `public/js/play-net.js`; keep them stable.
 | `mpCarGuest` | `0–7` | P2 preset car position |
 | `embedded` | `1` | page runs inside the shell frame |
 | `threads` | `0` | force the non-threaded core |
-| `game` | `r4` | disc key; `r4` for this page, `rage`/`ridge` select the shared-car discs |
+| `game` | `r4` | disc key; `r4` for this page, `rage`/`ridge`/`rrr` select the shared-car discs |
 | `mpGhost` | `ghost` / `live` / absent | Rage/Ridge ghost rooms only; R4 ignores it |
 | `mpTurn` | `host` / `guest` | Rage/Ridge ghost rooms only: this run's driver; R4 never carries it |
 
@@ -254,7 +254,7 @@ const game = GAMES[(qs.get('game') || 'r4').toLowerCase()] || GAMES.r4;
 
 window.EJS_pathtodata = '/emulator43/data/';
 window.EJS_gameName = game.name;             // 'Ridge Racer Type 4'
-window.EJS_gameID = game.id;                 // 4 = r4, 5 = rage, 6 = ridge
+window.EJS_gameID = game.id;                 // 4 = r4, 5 = rage, 6 = ridge, 7 = rrr
 window.EJS_gameUrl = cueMode === 'file' && /\.bin$/i.test(game.rom)
   ? game.cue                                 // '/rom/R4 - ... (USA).cue'
   : game.rom;                                // '/rom/r4.chd'

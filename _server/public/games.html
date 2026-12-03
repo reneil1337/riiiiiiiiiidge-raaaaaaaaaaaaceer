@@ -59,11 +59,11 @@
     <header class="ghead">
       <p class="gkicker">CABINET CHECK // REAL RACING ROOTS '99</p>
       <h1>SELECT YOUR MACHINE</h1>
-      <p class="gsub">Three discs are in the deck. The soundtrack keeps playing while you inspect them. Pick a machine, then start the race.</p>
+      <p class="gsub">Four discs are in the deck. The soundtrack keeps playing while you inspect them. Pick a machine, then start the race.</p>
       <div class="gstatus">
-        <span><b>3</b> discs ready</span>
+        <span><b>4</b> discs ready</span>
         <span><b>1</b> two-player title</span>
-        <span><b>57</b> music tracks</span>
+        <span><b>76</b> music tracks</span>
         <span class="glive"><i></i> audio linked</span>
       </div>
       <div class="ghead-actions">
@@ -77,6 +77,7 @@
             <option value="r4">Ridge Racer Type 4</option>
             <option value="rage">Rage Racer</option>
             <option value="ridge">Ridge Racer 1994</option>
+            <option value="rrr">Ridge Racer Revolution</option>
           </select>
         </label>
         <a class="gbtn gbtn--raceday" id="raceDayCta" href="/race-day?game=r4" aria-describedby="raceDayNote">RACE DAY — 50 DRIVERS</a>
@@ -106,7 +107,7 @@
         <div class="gtag">DISC 02 · SLUS-00403 · 472 MB · 1P</div>
         <div class="gno">02</div>
         <h2>Rage Racer</h2>
-        <p class="gdesc">Cold, industrial point-to-point racing. Four courses run both ways, a garage economy and the heaviest disc in the deck.</p>
+        <p class="gdesc">Cold, industrial point-to-point racing. Four courses run both ways, a garage economy and one of the heaviest discs in the deck.</p>
         <dl class="gspec">
           <div><dt>Mode</dt><dd>1P career</dd></div>
           <div><dt>Courses</dt><dd>4 forward / reverse</dd></div>
@@ -135,6 +136,23 @@
           <a class="glink" href="/docs/games/ridge-racer-1994">DOSSIER →</a>
         </div>
       </article>
+
+      <article class="gcard gcard--rrr">
+        <div class="gtag">DISC 04 · SLUS-00214 · 505 MB · 1P</div>
+        <div class="gno">04</div>
+        <h2>Ridge Racer <em>Revolution</em></h2>
+        <p class="gdesc">The 1996 sequel to the original: three courses, the extra/reverse layouts, four original machines plus unlockables and special rivals, and a 19-track CDDA soundtrack.</p>
+        <dl class="gspec">
+          <div><dt>Mode</dt><dd>1P arcade</dd></div>
+          <div><dt>Courses</dt><dd>3 + reverse extras</dd></div>
+          <div><dt>Disc</dt><dd>20 CD tracks</dd></div>
+        </dl>
+        <div class="gacts">
+          <a class="gbtn gbtn--primary" href="/play?game=rrr" data-game="rrr">START REVOLUTION</a>
+          <a class="gbtn" href="/play?game=rrr&amp;setup=1" data-game="rrr">CHECK DISC DECK</a>
+          <a class="glink" href="/docs/games/ridge-racer-revolution">DOSSIER →</a>
+        </div>
+      </article>
     </section>
 
     <footer class="gfoot">
@@ -161,6 +179,7 @@
         r4: { name: 'Ridge Racer Type 4', eligible: true },
         rage: { name: 'Rage Racer', eligible: false },
         ridge: { name: 'Ridge Racer 1994', eligible: false },
+        rrr: { name: 'Ridge Racer Revolution', eligible: false },
       };
       let userPicked = false;
 

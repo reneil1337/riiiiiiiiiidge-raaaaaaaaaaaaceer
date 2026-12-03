@@ -8,7 +8,7 @@
  *   guest -> renders the host stream, sends pad/keyboard input to the host
  *
  * URL parameters:
- *   ?game=r4|rage          pick a title (default r4)
+ *   ?game=r4|rage|ridge|rrr  pick a title (default r4)
  *   ?bios=openbios|hle     BIOS choice (default openbios)
  *   ?cue=auto|direct|file  auto-cue (default), raw BIN, or the real .cue
  *   ?threads=1             request the threaded core (secure origins only)
@@ -27,7 +27,8 @@
   'use strict';
 
   // ---------------------------------------------------------------------
-  // Game manifest (same discs as the single-player page).
+  // Game manifest (same discs as the single-player page; rrr points at the
+  // trimmed netplay image because of the EmulatorJS 4.3 download limit).
   // ---------------------------------------------------------------------
   const GAMES = {
     r4: {
@@ -65,6 +66,21 @@
       bytes: 309882296,
       available: true,
     },
+    rrr: {
+      id: 7,
+      name: 'Ridge Racer Revolution',
+      subtitle: 'RIDGE RACER REVOLUTION',
+      region: 'USA',
+      // EmulatorJS 4.3's downloader builds one Blob and fails above ~500 MB,
+      // so netplay uses the same disc with the Name Entry and Ending CDDA
+      // tracks trimmed (19 CD tracks instead of 20). `/play` keeps the full
+      // 20-track CHD.
+      rom: '/rom/ridge-racer-revolution-net.chd',
+      cue: '',
+      bios: '/bios/openbios.bin',
+      bytes: 488012927,
+      available: true,
+    },
   };
 
   const qs = new URLSearchParams(location.search);
@@ -93,6 +109,7 @@
     r4: { mode: 'versus', modeLabel: 'VS BATTLE', guestPlayerIndex: 1, macro: 'auto', roomPrefix: 'R4', trackCount: 8, carCount: 8 },
     rage: { mode: 'shared-car', modeLabel: 'SHARED CAR', guestPlayerIndex: 0, macro: 'manual', roomPrefix: 'RAGE', trackCount: 4, carCount: 4 },
     ridge: { mode: 'shared-car', modeLabel: 'SHARED CAR', guestPlayerIndex: 0, macro: 'manual', roomPrefix: 'RIDGE', trackCount: 1, carCount: 4 },
+    rrr: { mode: 'shared-car', modeLabel: 'SHARED CAR', guestPlayerIndex: 0, macro: 'manual', roomPrefix: 'RRR', trackCount: 3, carCount: 4 },
   };
   const mpMetaFallback = MP_META[mpGameKey] || MP_META.r4;
   // 2P session label: R4 is a real VS session, Rage/Ridge share one car.
@@ -311,6 +328,7 @@
       r4: 'RIDGE RACER <em>TYPE 4</em>',
       rage: 'RAGE <em>RACER</em>',
       ridge: 'RIDGE <em>RACER</em>',
+      rrr: 'RIDGE RACER <em>REVOLUTION</em>',
     }[mpGameKey] || 'RIDGE RACER <em>TYPE 4</em>';
     if (brandGame) brandGame.innerHTML = `${name} ${mpModeShort(m)}`;
     document.title = `${game.name} // ${mpModeShort(m)} LAN Netplay`;
@@ -1021,7 +1039,7 @@
   // Disc manifest: /mp-games.json replaces MP_META + the fallback plan arrays.
   // It is a local static file, so it lands long before the host macro can run;
   // boot never waits for it. A failed fetch keeps the fallback above, which
-  // still selects versus/auto for R4 and shared-car/manual for Rage + Ridge.
+  // still selects versus/auto for R4 and shared-car/manual for Rage/Ridge/RRR.
   // ---------------------------------------------------------------------
   const mpGameNames = (list, prefix) => (Array.isArray(list) ? list : []).map((entry, i) => {
     if (entry && typeof entry === 'object') {

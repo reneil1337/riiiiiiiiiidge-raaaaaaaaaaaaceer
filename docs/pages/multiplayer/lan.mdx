@@ -1,6 +1,6 @@
 ---
 title: LAN multiplayer
-description: How two players race on the same network — the 2P lounge for all three discs, the raw netplay panel, and the native split-screen fallback.
+description: How two players race on the same network — the 2P lounge for all four discs, the raw netplay panel, and the native split-screen fallback.
 ---
 
 This cabinet has **three ways to put two drivers on the same network**. They
@@ -8,40 +8,41 @@ solve the same problem with different trade-offs.
 
 | Path | Disc | Model | Use it when |
 | --- | --- | --- | --- |
-| `/multiplayer` (2P LOUNGE) | R4, Rage Racer, Ridge Racer 1994 | Shell lobby on `/mp` + EmulatorJS 4.3.0-pre netplay, host-authoritative. R4 = VS Battle (two cars), Rage/Ridge = shared car (`DRIVE LIVE`) or turn-based ghost replay (`DRIVE GHOST`) | Normal 2P session: pick the DISC and DRIVE, room code, both READY, automatic `/play-net` |
-| `/play-net` (raw panel) | Any of the three | EmulatorJS 4.3.0-pre + WebRTC, manual room | Debugging, or a hand-driven race without the shell |
+| `/multiplayer` (2P LOUNGE) | R4, Rage Racer, Ridge Racer 1994, Ridge Racer Revolution | Shell lobby on `/mp` + EmulatorJS 4.3.0-pre netplay, host-authoritative. R4 = VS Battle (two cars), Rage/Ridge/Revolution = shared car (`DRIVE LIVE`); Rage/Ridge 1994 also have turn-based ghost replay (`DRIVE GHOST`) | Normal 2P session: pick the DISC and DRIVE, room code, both READY, automatic `/play-net` |
+| `/play-net` (raw panel) | Any of the four | EmulatorJS 4.3.0-pre + WebRTC, manual room | Debugging, or a hand-driven race without the shell |
 | `/lobby` | Ridge Racer Type 4 | Native 2P split-screen, keyboard-pad relay | One host cabinet + spectators / big screen |
 
-The lounge covers **all three discs**. Only **Type 4** has a real two-car race
-mode; Rage Racer and Ridge Racer 1994 are single-player discs, so the lounge runs
-them as a **shared car** (both pads drive the host's one car) or as **ghost**
-(turn-based: one driver per run; the other seat's tape is drawn live on track on
-Ridge's race screen and in Rage Grand Prix, and replayed afterwards). Details:
+The lounge covers **all four discs**. Only **Type 4** has a real two-car race
+mode; Rage Racer, Ridge Racer 1994 and Ridge Racer Revolution are single-player
+discs, so the lounge runs them as a **shared car** (both pads drive the host's
+one car). Rage and Ridge 1994 also run as **ghost** (turn-based: one driver per
+run; the other seat's tape is drawn live on track on Ridge's race screen and in
+Rage Grand Prix, and replayed afterwards); Revolution is live-only. Details:
 [Shared car](/multiplayer/shared-car) and [Ghost replay](/multiplayer/ghost-run).
 
 <div className="rr-route"><b>/</b>  ENTER shell (audio + top bar)
   └─ <b>/welcome</b>  hub
        └─ <b>/multiplayer</b>  2P LOUNGE
-            ├─ DISC: r4 / rage / ridge (host may change it until the grid locks)
-            ├─ DRIVE: live / ghost on rage + ridge (TURN host/guest in ghost)
+            ├─ DISC: r4 / rage / ridge / rrr (host may change it until the grid locks)
+            ├─ DRIVE: live / ghost on rage + ridge 1994 (TURN host/guest in ghost); rrr live only
             ├─ room code, four teams, both READY
             ├─ server rolls the room disc's course + car(s) + raceId
             └─ handoff  <b>/play-net?…mpRole…mpRoom…mpRace…&amp;game=&lt;key&gt;</b>
                  ├─ R4    host auto-hosts R4-&lt;code&gt;, runs the VS Battle macro
                  │        guest joins, P2 input gated until race-live
-                 ├─ RAGE/RIDGE LIVE   host auto-hosts RAGE-/RIDGE-&lt;code&gt;, stage MANUAL
-                 │                    host starts a single-player race; both pads drive
-                 └─ RAGE/RIDGE GHOST  one pad live per run, the game tapes the run;
-                                      rival tape drawn live (Ridge race / Rage GP)
-                                      and replayed after</div>
+                 ├─ RAGE/RIDGE/RRR LIVE   host auto-hosts RAGE-/RIDGE-/RRR-&lt;code&gt;, stage MANUAL
+                 │                        host starts a single-player race; both pads drive
+                 └─ RAGE/RIDGE GHOST      one pad live per run, the game tapes the run;
+                                          rival tape drawn live (Ridge race / Rage GP)
+                                          and replayed after</div>
 
 The normal entry is the shell **2P LOUNGE** at `/multiplayer`: choose the disc,
 create or join a 4-character room, pick a team, and press READY. The race is only
 handed to the game after both players are ready; the lobby rolls the course and
 car(s) from the room's disc. On R4 the host macro opens the 2P VS Battle mode; on
-Rage/Ridge the host starts a normal single-player race by hand and either both
-pads drive the car (`DRIVE LIVE`) or one pad drives a taped run per turn
-(`DRIVE GHOST`). After the race, each tab's **REMATCH** chip returns that seat to
+Rage/Ridge/Revolution the host starts a normal single-player race by hand and
+either both pads drive the car (`DRIVE LIVE`) or, on Rage/Ridge 1994, one pad
+drives a taped run per turn (`DRIVE GHOST`). After the race, each tab's **REMATCH** chip returns that seat to
 the same room (and the same disc; a ghost rematch also flips the turn) for another
 round. The raw `/play-net` room panel remains available for manual testing, and
 there the host still opens the game's 2P/shared mode by hand. Details:
@@ -56,7 +57,8 @@ there the host still opens the game's 2P/shared mode by hand. Details:
   (see [Firewall](#firewall-once-uac)).
 - On the host: the disc image for the disc you picked (**CHD**, or BIN + CUE) and
   a PSX **BIOS** (or `?bios=hle`). R4 uses `disc/r4.chd`, Rage Racer
-  `disc/rage-racer.chd`, Ridge Racer 1994 `disc/ridge-racer.chd`.
+  `disc/rage-racer.chd`, Ridge Racer 1994 `disc/ridge-racer.chd`, Revolution
+  `disc/ridge-racer-revolution.chd`.
 - For the `/lobby` native fallback only: the native game, **ffmpeg**, and
   optionally Python for audio.
 - Prefer the **same LAN origin** on both machines
@@ -269,9 +271,9 @@ The relay health response looks like this (subset — the full object also inclu
 `game_id` and open capacity.
 
 The lounge's disc list is a plain static file: `GET /mp-games.json` returns the
-manifest (`defaultGame: "r4"`; keys `r4`/`rage`/`ridge`; 8/8, 4/4 and 1/4
-track/car entries). It is read from disk by the server, so editing it needs a
-cabinet restart.
+manifest (`defaultGame: "r4"`; keys `r4`/`rage`/`ridge`/`rrr`; 8/8, 4/4, 1/4
+and 3/4 track/car entries; `rrr` is live-only). It is read from disk by the
+server, so editing it needs a cabinet restart.
 
 The lobby transport is a separate socket on the page port, `ws://<host>:8080/mp`.
 It has its own 20 s heartbeat: silent sockets are terminated, the remaining guest
@@ -295,7 +297,7 @@ the live mode `2P SHARED` and the handoff overlay reads
 `DRIVER: HOST` / `DRIVER: GUEST`.
 
 <div className="rr-note rr-note--warn">
-The shared-car transport is harness-verified (`/mp` 16/16, lounge UI + handoff
+The shared-car transport is harness-verified (`/mp` 17/17, lounge UI + handoff
 32/32) and the Rage host path is **14/14 host-only** (real Rage core boots, the
 manual stage runs, the `player 1 → 0` remap installs), but the in-game shared
 drive is **`netplay transport; in-game mode unverified`**. Nobody has yet proved
@@ -365,7 +367,7 @@ See [Host-stream cabinet](/play/host-stream).
   no audio
 
 :::note{title="Status"}
-Scoped evidence: the multi-disc manifest and `/mp` plans are **16/16**, the
+Scoped evidence: the multi-disc manifest and `/mp` plans are **17/17**, the
 multi-disc lounge UI + handoff is **32/32** (both harnesses spawn a throwaway
 cabinet and hold `/play-net`, so no emulator boots there), the Rage shared-car
 host path is **14/14 host-only** (the harness does boot the real Rage core: manual

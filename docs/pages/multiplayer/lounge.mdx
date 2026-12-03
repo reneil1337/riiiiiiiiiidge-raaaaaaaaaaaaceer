@@ -1,10 +1,10 @@
 ---
 title: 2P Lounge & race handoff
-description: Room codes, the DISC selector, the server race plan for all three discs, the R4 VS Battle macro, the Rage/Ridge shared car, and the /play-net handoff parameters.
+description: Room codes, the DISC selector, the server race plan for all four discs, the R4 VS Battle macro, the Rage/Ridge/Revolution shared car, and the /play-net handoff parameters.
 ---
 
 The **2P LOUNGE** is the front door for two players on this cabinet — on any of
-the three discs. Two browsers meet on the cabinet's `/mp` socket, agree on a room
+the four discs. Two browsers meet on the cabinet's `/mp` socket, agree on a room
 and a **DISC**, and the server — not either browser — rolls the race plan from
 the room's disc. When both drivers are READY the shell hands both tabs to
 `/play-net`.
@@ -13,11 +13,12 @@ What "two players" means depends on the disc and the room's **DRIVE** mode:
 
 - **R4** rolls a real **VS Battle**: split screen, two cars, and an automatic host
   macro that walks R4's own menus. R4 is always `DRIVE LIVE`.
-- **Rage Racer** and **Ridge Racer 1994** roll either a **shared car**
-  (`DRIVE LIVE`: both pads drive the host's one car, the host starts the disc's
-  normal single-player race by hand) or **ghost replay** (`DRIVE GHOST`:
-  turn-based Time Trial, one driver per run, the native replay afterwards plays
-  the other seat's tape). Details: [Shared car](/multiplayer/shared-car) and
+- **Rage Racer**, **Ridge Racer 1994** and **Ridge Racer Revolution** roll a
+  **shared car** (`DRIVE LIVE`: both pads drive the host's one car, the host
+  starts the disc's normal single-player race by hand). Rage and Ridge 1994 also
+  offer **ghost replay** (`DRIVE GHOST`: turn-based Time Trial, one driver per
+  run, the native replay afterwards plays the other seat's tape); Revolution is
+  live-only. Details: [Shared car](/multiplayer/shared-car) and
   [Ghost replay](/multiplayer/ghost-run).
 
 <div className="rr-route"><b>SHELL</b>  /  →  ENTER  →  /welcome  →  2P LOUNGE
@@ -28,15 +29,15 @@ What "two players" means depends on the disc and the room's **DRIVE** mode:
   │
   └─ handoff (both browsers, same plan, same disc, same drive)
         /play-net?embedded=1&threads=0&mpRole=…&mpRoom=…&mpRace=…
-                  &mpTrackIndex=…&mpCarHost=…&mpCarGuest=…&game=r4|rage|ridge
+                  &mpTrackIndex=…&mpCarHost=…&mpCarGuest=…&game=r4|rage|ridge|rrr
                   [&mpGhost=ghost&mpTurn=host|guest&mpLiveGhost=1]
               ├─ R4    : auto-host R4-&lt;code&gt;, walk VS Battle menu macro
               │           guest input gated until race-live
-              ├─ RAGE/RIDGE LIVE   : auto-host RAGE-/RIDGE-&lt;code&gt;, stage MANUAL
-              │                      host starts a single-player race; both pads drive
-              └─ RAGE/RIDGE GHOST  : one pad live per run (turn gate), the game
-                                     tapes the run; the rival tape is drawn live
-                                     (Ridge race / Rage GP) and replayed after</div>
+              ├─ RAGE/RIDGE/RRR LIVE : auto-host RAGE-/RIDGE-/RRR-&lt;code&gt;, stage MANUAL
+              │                        host starts a single-player race; both pads drive
+              └─ RAGE/RIDGE GHOST    : one pad live per run (turn gate), the game
+                                       tapes the run; the rival tape is drawn live
+                                       (Ridge race / Rage GP) and replayed after</div>
 
 ## Where each screen lives
 
@@ -59,7 +60,7 @@ What "two players" means depends on the disc and the room's **DRIVE** mode:
 | --- | --- | --- |
 | `/` | R4 cabinet **ENTER** shell; the only audio element and the only top bar | No |
 | `/welcome` | **WELCOME TO RIDGE CITY** hub | No |
-| `/games` | Machine check for the three discs | No |
+| `/games` | Machine check for the four discs | No |
 | `/multiplayer` | **2P LOUNGE** — room code, disc, teams, READY, race plan | No, not until both READY |
 | `/play-net` | EmulatorJS 4.3.0-pre netplay page the lounge hands off to | Yes |
 | `/lobby` | Old lobby + native split-screen host-stream fallback | Native cabinet, if running |
@@ -75,7 +76,7 @@ The normal path is **`/` → ENTER → 2P LOUNGE → pick a disc → both READY 
 automatic `/play-net`**. The raw `/play-net` room panel is the manual fallback:
 in that path the host opens the disc's 2P/shared mode by hand.
 
-## The three discs
+## The four discs
 
 `_server/public/mp-games.json` is the single source of truth for this table. It
 is served as a static asset at `/mp-games.json`, read from disk by
@@ -88,29 +89,32 @@ list in the browser.
 | `r4` | Ridge Racer Type 4 | 4 | `versus` | `VS BATTLE` | Split screen - one car per driver | `auto` (`macroVerified: true`) | auto: 8 courses × 8 preset cars |
 | `rage` | Rage Racer | 5 | `shared-car` | `SHARED CAR` | One car - both pads drive it | `manual` | manual course, 4 courses / 4 car slots |
 | `ridge` | Ridge Racer (1994) | 6 | `shared-car` | `SHARED CAR` | One car - both pads drive it | `manual` | manual course, 1 course / 4 car slots |
+| `rrr` | Ridge Racer Revolution | 7 | `shared-car` | `SHARED CAR` | One car - both pads drive it | `manual` | manual course, 3 courses / 4 car slots; live only (`ghost: false`) |
 
 The room also has a **`drive`** (`live` / `ghost`). R4 is always `live`; on `rage`
 and `ridge` the host can pick `ghost`, which turns the session into turn-based
 Time Trial with a second, host-only **`turn`** selector (`host` / `guest` — this
-run's driver). `drive`/`turn` are room state, not manifest fields; the disc list
+run's driver). `rrr` carries `ghost: false`, so its card keeps LIVE and disables
+GHOST. `drive`/`turn` are room state, not manifest fields; the disc list
 in `mp-games.json` is still the only source for tracks and cars. Ghost mode has
 its own product page: [Ghost replay](/multiplayer/ghost-run).
 
-The room's relay prefix also comes from the manifest: `R4-`, `RAGE-`, `RIDGE-`.
-The numeric `EJS_gameID` must still match on both sides (4 / 5 / 6); that is the
-one rule the relay enforces.
+The room's relay prefix also comes from the manifest: `R4-`, `RAGE-`, `RIDGE-`,
+`RRR-`. The numeric `EJS_gameID` must still match on both sides (4 / 5 / 6 / 7);
+that is the one rule the relay enforces.
 
 ## Room lifecycle
 
 1. **Disc.** Pick the **DISC** on the start card. The hint under it prints the
    manifest's `modeLabel` and `seatsLabel` (`VS BATTLE · Split screen - one car
    per driver`, or `SHARED CAR · One car - both pads drive it`).
-   `?game=rage|ridge` preselects, and the last choice is remembered in
+   `?game=rage|ridge|rrr` preselects, and the last choice is remembered in
    `localStorage['rr4.mp.game']`; order is deep link → stored choice → `r4`.
-2. **Drive.** For `rage`/`ridge`, the **DRIVE** control picks `LIVE` (shared car,
+2. **Drive.** For `rage`/`ridge` (and `rrr` live-only), the **DRIVE** control picks `LIVE` (shared car,
    both pads, the default) or `GHOST` (turn-based Time Trial, one driver per run).
    It is stored in `localStorage['rr4.mp.drive']` and `?drive=ghost` preselects
-   it. For R4 both buttons are disabled with the hint `RAGE + RIDGE ONLY`. A
+   it. For R4 and `rrr` both buttons are disabled (R4 is two cars, Revolution is
+   live-only). A
    ghost choice changes the hint to `GHOST · TURN-BASED TIME TRIAL - THE RUN YOU
    FINISH BECOMES THE OTHER'S GHOST`.
 3. **Name.** Both players type a name (20 characters, remembered in
@@ -169,7 +173,7 @@ disabled and its title reads `Only the host can change the disc.`
 | Room-card **HOST // CHANGE DISC** | `setgame`, host only, lobby only | room state on the server |
 | Room-card **HOST // CHANGE DRIVE** | `drive`, host only, lobby only | room state on the server |
 | Room-card **TURN** row | `turn`, host only, lobby only; guest read-only | room state on the server |
-| Handoff | `&game=r4\|rage\|ridge[&mpGhost=ghost&mpTurn=host\|guest&mpLiveGhost=1]` on `/play-net` | URL (shell `rr4-race` or standalone navigation) |
+| Handoff | `&game=r4\|rage\|ridge\|rrr[&mpGhost=ghost&mpTurn=host\|guest&mpLiveGhost=1]` on `/play-net` | URL (shell `rr4-race` or standalone navigation) |
 | Rematch | `&game=`, `&drive=ghost` and the flipped `&turn=` kept on `/multiplayer?room=…&host=…&embedded=1` and on the next handoff | URL |
 
 ## Changing DRIVE and TURN before the lock
@@ -266,11 +270,11 @@ drives the host's car.
 
 | Field | Shape | Used for |
 | --- | --- | --- |
-| `game` | `r4` / `rage` / `ridge` | which manifest entry supplied the plan, and the relay room prefix |
+| `game` | `r4` / `rage` / `ridge` / `rrr` | which manifest entry supplied the plan, and the relay room prefix |
 | `code` | 4 characters, e.g. `SJKE` | lobby room code and the relay room name suffix |
 | `raceId` | `CODE-<base36 time>-<4 random>`, e.g. `SJKE-mw43adyz-qyde` | EmulatorJS room password, and the lantern both browsers compare |
 | `trackIndex` | `0–7` R4, `0–3` Rage, `0` Ridge | course position |
-| `cars[].carIndex` | `0–7` R4, `0–3` Rage/Ridge | car slot; the R4 macro's Right count |
+| `cars[].carIndex` | `0–7` R4, `0–3` Rage/Ridge/Revolution | car slot; the R4 macro's Right count |
 | `role` | `host` or `guest` | which side runs the macro (or the manual start) and which side is gated |
 
 ## The handoff URL
@@ -294,7 +298,7 @@ loads the game page. The URL now ends with the room's disc:
 | `mpTrackIndex` | `0–7` / `0–3` / `0` | course position; clamped to that disc's list, random when absent |
 | `mpCarHost` | `0–7` / `0–3` | host car slot; clamped, random when absent |
 | `mpCarGuest` | `0–7` / `0–3` | guest car slot; clamped, random when absent (shared car: informational) |
-| `game` | `r4` / `rage` / `ridge` | selects the manifest entry: tracks, cars, `mode`, `macro`, `guestPlayerIndex`, room prefix |
+| `game` | `r4` / `rage` / `ridge` / `rrr` | selects the manifest entry: tracks, cars, `mode`, `macro`, `guestPlayerIndex`, room prefix |
 | `mpGhost` | `ghost` / `live` / absent | ghost rooms send `ghost`; `live` rooms send `live` or omit it. Absent/`live` leaves the ghost engine completely off; R4 ignores it |
 | `mpTurn` | `host` / `guest` | ghost rooms only: this run's driver (and therefore whose tape is replayed). Anything else reads as `host` |
 | `mpLiveGhost` | `1` / `0` / absent | ghost rooms only: `1` (what the lounge appends) also draws the rival tape on track in Ridge's race screen and Rage Grand Prix; `0`/absent leaves the replay-only engine. Ignored for R4 and in `live` rooms |
@@ -310,7 +314,7 @@ Outside the shell, `/multiplayer` navigates the tab directly to
 with the same plan; the [standalone section](#standalone-lounge-no-shell) lists
 what changes without the shell.
 
-Other useful `/play-net` parameters are unchanged: `?game=r4|rage|ridge`,
+Other useful `/play-net` parameters are unchanged: `?game=r4|rage|ridge|rrr`,
 `?bios=hle`, `?netserver=http://host:3010`, `?cache=0`, `?debug=1`.
 
 ## Macro: `auto` vs `manual`
@@ -436,7 +440,7 @@ so one press + release records two host records (down/up) instead of four. A
 **manual** `/play-net` join (opened from the panel with no `mpRole`/`mpRoom`) is
 not gated, because no host macro runs.
 
-On Rage/Ridge (`mode === 'shared-car'`) there is no guest gate at all: the guest
+On Rage/Ridge/Revolution (`mode === 'shared-car'`) there is no guest gate at all: the guest
 sets `mp.raceLive = true` and `mp.manualJoin = true` at boot so both pads can
 drive from the first frame. In a **ghost** room the guest does the same, but the
 host wraps `gameManager.functions.simulateInput` and keeps only this run's pad
@@ -477,7 +481,7 @@ The lounge still gives you a two-person session, in one of two **DRIVE** modes:
 ```js
 // play-net.js — installSharedCarRemap(), host, mode === 'shared-car'
 const original = gm.functions.simulateInput;
-const guest = Number(mp.guestPlayerIndex) === 0 ? 0 : 1;   // 0 for Rage/Ridge
+const guest = Number(mp.guestPlayerIndex) === 0 ? 0 : 1;   // 0 for Rage/Ridge/Revolution
 const wrapped = function (player, index, value) {
   let target = player;
   if (guest !== 1 && Number(player) === 1) {
@@ -623,7 +627,7 @@ or returns `Room not found`.
 
 | Area | Harness | Result | Scope |
 | --- | --- | --- | --- |
-| Multi-disc manifest + `/mp` plans | `_server/mp-games-probe.mjs` → `_runtime/mp-games.json` | **16/16** | throwaway cabinet: the `/mp-games.json` endpoint and game data, create defaults to `r4`, Rage and Ridge rolls, `setgame` host-only before READY, guest rejected, after-lock rejected, unknown key rejected, guest adopts the room's disc, R4 legacy payload shape unchanged, cleanup. Protocol only — no emulator, no browser |
+| Multi-disc manifest + `/mp` plans | `_server/mp-games-probe.mjs` → `_runtime/mp-games.json` | **17/17** | throwaway cabinet: the `/mp-games.json` endpoint and game data, create defaults to `r4`, Rage/Ridge/Revolution rolls (Revolution 3 courses / 4 cars), `setgame` host-only before READY, guest rejected, after-lock rejected, unknown key rejected, guest adopts the room's disc, R4 legacy payload shape unchanged, cleanup. Protocol only — no emulator, no browser |
 | Multi-disc lounge UI + handoff | `_server/test-mp-games-ui.mjs` → `_runtime/mp-games-ui.json` | **32/32** | two browser contexts on a spawned `:8093`: DISC selector and hint, room card, room-list disc badge, `setgame`, RAGE and RIDGE create/join/READY, both handoff URLs carrying `game=rage` / `game=ridge`, shared-car overlay with one car line, selector persistence, deep link, mobile layout. The `/play-net` document is held, so no emulator boot |
 | Ghost lounge (DRIVE / TURN) | `_server/test-mp-ghost-lobby.mjs` → `_runtime/mp-ghost-lobby.json` | **36/36** | two browser contexts on its own spawned cabinet: R4 keeps LIVE with the drive buttons disabled and no ghost rows, RIDGE `LIVE`/`GHOST` and `localStorage['rr4.mp.drive']`, the `DRIVE GHOST // TURN-BASED TIME TRIAL` card with a host-only TURN row (guest read-only), the rooms-list `GHOST` badge, `DRIVER: GUEST` overlay, handoff `mpGhost=ghost&mpTurn=guest` on both seats with the same plan, a live room handing off `mpGhost=live` with no `mpTurn` and `BOTH PADS DRIVE`, 390×844 without overflow, and a rematch that flips to `turn=host` and keeps `drive=ghost`. `/play-net` held, so no core boots and no tape swap |
 | Ghost replay engine | `_server/test-mp-ghost-replay.mjs` → `_runtime/mp-ghost-replay.json` | **40/40** | **host-only, synthetic tapes**: Ridge and Rage native tape capture/swap, the replay screen driven by the tape (Ridge 54/54 then 322/322 pose samples; Rage 107/107), the turn gate both ways, the IndexedDB round trip, `mpGhost=live` off and the R4 path untouched. `ghost replay (sequential)` |
@@ -651,7 +655,7 @@ lounge (DRIVE/TURN, handoff, rematch flip). The live ghost is
 **`harness-verified ghost rendered (in-game)`** — 36/36 (`test-mp-live-ghost.mjs`)
 for **Ridge's race screen** and **Rage Grand Prix** only: a stub in PSX RAM plus
 one repointed shipped word, the tape pose on a spare rival slot, pose equals tape
-16/16, an A/B delta clear of the noise floor, the player still driving, and the
+17/17, an A/B delta clear of the noise floor, the player still driving, and the
 turn gate untouched. **Rage Time Attack stays `ghost replay (sequential)`**
 (`draw-path-unverified`). The live ghost is **drawn, not simulated** — no
 collision, no AI, no second physics car — the tapes are synthetic, no human lap
@@ -760,7 +764,7 @@ Then check the pages:
 
 ## Related
 
-- [Shared car](/multiplayer/shared-car) — Rage Racer and Ridge Racer 1994 (live
+- [Shared car](/multiplayer/shared-car) — Rage Racer, Ridge Racer 1994 and Revolution (live
   shared car)
 - [Ghost replay](/multiplayer/ghost-run) — Rage Racer and Ridge Racer 1994
   (turn-based Time Trial)

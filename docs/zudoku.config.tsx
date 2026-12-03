@@ -48,6 +48,7 @@ const config: ZudokuConfig = {
         "/games/ridge-racer-type-4",
         "/games/rage-racer",
         "/games/ridge-racer-1994",
+        "/games/ridge-racer-revolution",
       ],
     },
     {

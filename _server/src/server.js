@@ -330,7 +330,7 @@ app.get('/api/netplay-config', (req, res) => {
     protocol,
     sameOrigin: Boolean(relayOverride) && /^\/(?!\/)/.test(relayOverride),
     socketPath: '/socket.io',
-    gameIds: { r4: 4, rage: 5, ridge: 6 },
+    gameIds: { r4: 4, rage: 5, ridge: 6, rrr: 7 },
   });
 });
 

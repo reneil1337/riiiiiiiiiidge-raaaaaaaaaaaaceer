@@ -1,8 +1,8 @@
 <div align="center">
 
-# RIDGE RACER TYPE 4 · RAGE RACER · RIDGE RACER (1994)
+# RIDGE RACER TYPE 4 · RAGE RACER · RIDGE RACER (1994) · RIDGE RACER REVOLUTION
 
-**Three Namco PlayStation racers, one self-hosted arcade cabinet — in the browser, on the LAN, and natively on Windows.**
+**Four Namco PlayStation racers, one self-hosted arcade cabinet — in the browser, on the LAN, and natively on Windows.**
 
 </div>
 
@@ -39,7 +39,7 @@ printed by the server banner.
 |---|---|
 | `/` | The cabinet shell: ENTER gate, parent-owned audio, iframe views |
 | `/play` | Browser disc deck + game (EmulatorJS 4.2.3) |
-| `/play-net` | LAN netplay page; R4 VS Battle, Rage/Ridge shared car + ghost |
+| `/play-net` | LAN netplay page; R4 VS Battle, Rage/Ridge/Revolution shared car + ghost (Rage/Ridge 1994 only) |
 | `/multiplayer` | 2P lounge: room code, DISC/DRIVE/TURN, teams, READY |
 | `/race-day` | Race Day: grid, LFG, live standings, results (up to 50 drivers) |
 | `/music`, `/api/music` | Soundtrack player and generated manifest |
@@ -74,22 +74,25 @@ The same Express process also serves the built **Zudoku field manual** at
 | **Ridge Racer Type 4** (USA) | `r4.chd` — 341 MB | 1–2P split-screen | The 2P LAN headline title — the only disc with a real two-car VS Battle. Serial `SLUS-00797`. |
 | **Rage Racer** (USA) | `rage-racer.chd` — 472 MB (495,297,808 bytes) | 1P disc / 2P **shared car** | 4 courses run forward/reverse; the disc has 17 CD tracks. In the lounge both pads drive one car. Serial `SLUS-00403`. |
 | **Ridge Racer** (1994, USA) | `ridge-racer.chd` — 296 MB | 1P disc / 2P **shared car** | 1 seaside course; the disc has 14 CD tracks. In the lounge both pads drive one car. Serial `SCUS-94300`. |
+| **Ridge Racer Revolution** (USA) | `ridge-racer-revolution.chd` — 505 MB (529,522,159 bytes) | 1P disc / 2P **shared car** | 3 courses + reverse extras; the disc has 20 CD tracks (1 data + 19 audio). In the lounge both pads drive one car; live only (no ghost tape). Serial `SLUS-00214`. Netplay uses `ridge-racer-revolution-net.chd` (466 MB trim) for the EmulatorJS 4.3 download limit. |
 
 Use the **GAME** selector on `/play`, or open directly:
 
 - Type 4: <http://localhost:8080/play?game=r4>
 - Rage Racer: <http://localhost:8080/play?game=rage>
 - Ridge Racer (1994): <http://localhost:8080/play?game=ridge>
+- Ridge Racer Revolution: <http://localhost:8080/play?game=rrr>
 
 Only **Ridge Racer Type 4** has a real two-car race (split screen, VS Battle).
-**Rage Racer** and **Ridge Racer (1994)** are single-player discs: the 2P LOUNGE
-runs them as a **shared car** — the host starts a normal single-player race by
-hand and the guest pad is merged onto the host's car, with no split screen and
-no automatic menu macro — or as a turn-based **GHOST**: the finished run becomes
-the other seat's ghost, drawn live on track on Ridge's race screen and in Rage
-Grand Prix and replayed full screen afterwards (Rage Time Attack is replay-only).
-The lounge has a **DISC** selector for all three;
-details: <a href="/docs/multiplayer/shared-car">/docs/multiplayer/shared-car</a>.
+**Rage Racer**, **Ridge Racer (1994)** and **Ridge Racer Revolution** are
+single-player discs: the 2P LOUNGE runs them as a **shared car** — the host
+starts a normal single-player race by hand and the guest pad is merged onto the
+host's car, with no split screen and no automatic menu macro. Rage and Ridge
+1994 also offer a turn-based **GHOST**: the finished run becomes the other
+seat's ghost, drawn live on track on Ridge's race screen and in Rage Grand Prix
+and replayed full screen afterwards (Rage Time Attack is replay-only).
+Revolution is live shared-car only. The lounge has a **DISC** selector for all
+four; details: <a href="/docs/multiplayer/shared-car">/docs/multiplayer/shared-car</a>.
 
 ## Documentation
 
@@ -98,7 +101,7 @@ The field manual is a Zudoku site built from `docs/` and served by the cabinet:
 - <http://localhost:8080/docs>
 - <http://localhost:8080/docs>
 
-It covers the three games, the browser/native/host-stream play paths, LAN 2P,
+It covers the four games, the browser/native/host-stream play paths, LAN 2P,
 controls, troubleshooting, architecture and the REA evidence. Rebuild it after
 changing a page or theme:
 
@@ -128,16 +131,17 @@ skipped. The old lobby lives at `/lobby`.
 
 The 2P lounge creates/joins 4-character rooms, assigns the four R4 teams, and
 starts only when **both** players are READY. A **DISC** selector on the start
-card picks `r4`, `rage` or `ridge`; the host can change it in the room until the
-grid locks, and the guest follows the room's disc. The server rolls the course
-and a car from that disc's manifest (`/mp-games.json`) and sends the same plan to
-both browsers. Rage/Ridge rooms also offer **DRIVE LIVE | GHOST**: GHOST is a
-turn-based mode where the run you finish becomes the other player's ghost — drawn
-on track while you race (Ridge race screen + Rage Grand Prix) and replayed full
-screen afterwards. Details and the current evidence are in **2P LAN** below.
+card picks `r4`, `rage`, `ridge` or `rrr`; the host can change it in the room
+until the grid locks, and the guest follows the room's disc. The server rolls
+the course and a car from that disc's manifest (`/mp-games.json`) and sends the
+same plan to both browsers. Rage/Ridge 1994 rooms also offer
+**DRIVE LIVE | GHOST**: GHOST is a turn-based mode where the run you finish
+becomes the other player's ghost — drawn on track while you race (Ridge race
+screen + Rage Grand Prix) and replayed full screen afterwards. Revolution is
+live shared-car only. Details and the current evidence are in **2P LAN** below.
 
-- The player follows the **GAME** selector: `r4`, `rage`, or `ridge` switches the
-  playlist and the whole page theme.
+- The player follows the **GAME** selector: `r4`, `rage`, `ridge` or `rrr`
+  switches the playlist and the whole page theme.
 - Audio is extracted from the user's own discs into
   `_server/public/music/<game>/` as 192 kbps MP3.
 - The manifest is generated from the per-game `tracks.json` files:
@@ -155,7 +159,7 @@ screen afterwards. Details and the current evidence are in **2P LAN** below.
 The audio is for local LAN play only. It is not redistributed as part of the
 code; it is extracted from the user's legally obtained discs.
 
-## 2P LAN (R4 VS Battle, Rage/Ridge shared car + ghost)
+## 2P LAN (R4 VS Battle; Rage, Ridge 1994 + Revolution shared car; ghost on Rage/Ridge)
 
 ![Guest view during a 2P LAN race: split-screen Ridge Racer Type 4 stream with the P2 LIVE chip showing room, fps and bitrate](_server/public/img/lan/lan-guest-stream.jpg)
 
@@ -169,12 +173,13 @@ READY. A **DISC** selector on the start card picks the title for the room:
 | Ridge Racer Type 4 (id 4) | `r4` | **VS BATTLE** — split screen, one car per driver | 8 courses in in-game menu order, 8 preset cars (`D1–D4`, `G1–G4`) | automatic macro |
 | Rage Racer (id 5) | `rage` | **SHARED CAR** - one car, both pads drive it (or **GHOST**: live in Grand Prix, replay in Time Attack) | 4 courses (Mythical Coast, Over Pass City, Lakeside Gate, The Extreme Oval), `CAR 1-4` | manual: host starts a single-player race |
 | Ridge Racer 1994 (id 6) | `ridge` | **SHARED CAR** — one car, both pads drive it (or **GHOST**: live on the race screen + replay) | 1 course (Seaside Route 765), `Solvalou`/`Mappy`/`Bosconian`/`Nebulasray` | manual: host starts a single-player race |
+| Ridge Racer Revolution (id 7) | `rrr` | **SHARED CAR** — one car, both pads drive it, live only | 3 courses (Sunset Drive, Crystal Coast Highway, EX Revolution Road), `F/A Racing`/`RT Ryukyu`/`RT Yellow Solvalou`/`RT Blue Solvalou` | manual: host starts a single-player race |
 
 - The disc list lives in **one file**, `_server/public/mp-games.json` (served at
   `/mp-games.json`). The host creates the room with its disc; the guest joins by
   code and adopts the room's disc. Only the host may change the disc — the room
   card's **HOST // CHANGE DISC** selector — and only before the grid locks.
-  `?game=rage|ridge` preselects it and the choice is remembered in the browser.
+  `?game=rage|ridge|rrr` preselects it and the choice is remembered in the browser.
 - For R4 the server rolls **one of the eight R4 courses in in-game menu order**
   (Helter Skelter, Wonderhill, Edge of the Earth, Out of Blue, Phantomile,
   Brightest Nite, Heaven and Hell, Shooting Hoops) and a **preset car per
@@ -184,8 +189,8 @@ READY. A **DISC** selector on the start card picks the title for the room:
 
   ```text
   /play-net?embedded=1&threads=0&mpRole=host|guest&mpRoom=<code>&mpRace=<raceId>
-            &mpTrackIndex=<r4 0-7 | rage 0-3 | ridge 0>&mpCarHost=<0-7|0-3>&mpCarGuest=<0-7|0-3>
-            &game=r4|rage|ridge[&mpGhost=ghost&mpTurn=host|guest]
+            &mpTrackIndex=<r4 0-7 | rage 0-3 | ridge 0 | rrr 0-2>&mpCarHost=<0-7|0-3>&mpCarGuest=<0-7|0-3>
+            &game=r4|rage|ridge|rrr[&mpGhost=ghost&mpTurn=host|guest]
   ```
 
 - `_server/public/js/play-net.js` auto-hosts the relay room with the manifest's
@@ -207,9 +212,9 @@ READY. A **DISC** selector on the start card picks the title for the room:
   to start it, and what is *not* claimed:
   <a href="/docs/multiplayer/shared-car">/docs/multiplayer/shared-car</a>.
 - **GHOST mode (Rage/Ridge only) is turn-based, with a live ghost on track.**
-  The start card has a `DRIVE LIVE | GHOST` control, disabled for
-  R4 with the hint `RAGE + RIDGE ONLY`; the choice persists in the browser
-  (`localStorage['rr4.mp.drive']`). In a ghost room the card reads
+  The start card has a `DRIVE LIVE | GHOST` control; GHOST is disabled for R4
+  and Revolution (live-only), and Revolution keeps LIVE active; the choice
+  persists in the browser (`localStorage['rr4.mp.drive']`). In a ghost room the card reads
   `DRIVE GHOST // TURN-BASED TIME TRIAL`, and the **host alone** — only before
   the grid locks — picks `TURN HOST | GUEST`, i.e. who drives this run. Both
   seats then see `DRIVER: HOST` / `DRIVER: GUEST` instead of
@@ -251,7 +256,8 @@ READY. A **DISC** selector on the start card picks the title for the room:
   press cannot move the host's car-select cursor; the host also broadcasts stage
   and plan updates into the guest's log and chip. A manual `/play-net` join (no
   lounge `mpRole`/`mpRoom`) is not gated, because no host macro runs. On
-  Rage/Ridge (shared car) there is no macro, so the guest is live from boot.
+  Rage/Ridge/Revolution (shared car) there is no macro, so the guest is live
+  from boot.
 - **Stream:** the host captures its canvas at **60 fps**
   (`captureStream(0)` + `requestFrame()` per core frame) with an 8 Mbps cap,
   forces a keyframe on `race-live`/join/freeze, and sends guest input **once**
@@ -267,13 +273,14 @@ READY. A **DISC** selector on the start card picks the title for the room:
   hears the game only through the host's speakers.
 - Calibrated **R4** course order (one `Right` per index, wraps after index 7) and
   car order (`Right` from the default `D1`) are recorded as screenshots in
-  `_runtime/calib/`. Rage/Ridge have no automatic macro, so no menu addresses or
-  calibration tables are claimed for them.
+  `_runtime/calib/`. Rage/Ridge/Revolution have no automatic macro, so no menu
+  addresses or calibration tables are claimed for them.
 - **Honest limits:** R4's two-car VS Battle is the only harness-verified
-  **simultaneous** 2P mode. Rage Racer and Ridge Racer 1994 use a shared car in
-  the lounge and are `netplay transport; in-game mode unverified` — the lobby
-  plan, the disc handoff and the input remap exist, but no harness has yet proved
-  a live Rage/Ridge race, so do not read this section as "Rage/Ridge 2P works".
+  **simultaneous** 2P mode. Rage Racer, Ridge Racer 1994 and Ridge Racer
+  Revolution use a shared car in the lounge and are
+  `netplay transport; in-game mode unverified` — the lobby plan, the disc
+  handoff and the input remap exist, but no harness has yet proved a live
+  Rage/Ridge/Revolution race, so do not read this section as "2P works".
   Their **GHOST** mode is harness-verified under two scoped labels:
   `ghost replay (sequential)` (40/40 engine + 36/36 lounge) for the post-race
   native replay, and `ghost rendered (in-game)` (36/36 live ghost) for the car
@@ -317,7 +324,7 @@ Labels as of this session:
 | Check | Label |
 |---|---|
 | Two-browser lounge UI + identical `/play-net` `mp*` URL | `harness-verified` — 33/33 (`_runtime/mp-lobby-ui.json`) |
-| Multi-disc lounge transport + manifest (`/mp-games.json`, per-disc rolls, host-only `setgame`, guest adoption) | `harness-verified` — 16/16 (`_runtime/mp-games.json`) |
+| Multi-disc lounge transport + manifest (`/mp-games.json`, per-disc rolls, host-only `setgame`, guest adoption) | `harness-verified` — 17/17 (`_runtime/mp-games.json`) |
 | Multi-disc lounge UI: RAGE/RIDGE create/join/disc change/READY, handoff `game=`, R4 regression | `harness-verified` - 32/32 (`_runtime/mp-games-ui.json` + `mp-games-*.png`); `/play-net` held, so no emulator boot |
 | Rage shared-car host path: real Rage core, manual stage, `player 1 → 0` remap install | `harness-verified host-only` - 14/14 (`_runtime/mp-shared-car.json`); one browser, no guest, no live drive |
 | Ghost replay engine: Ridge 161-record tape staged + played back, Rage finish arm → scene 17, turn gate, IndexedDB | `harness-verified ghost replay (sequential)` — 40/40 (`_runtime/mp-ghost-replay.json` + `mp-ghost-*.png`); host-only, synthetic tapes |
@@ -471,17 +478,19 @@ Server reference: `_server/README.md`; the manual page is
   cross-origin-isolated. `navigator.storage.persist()` is requested once after
   boot on secure contexts (a guarded no-op on plain HTTP).
 - **LAN netplay:** start in the **2P LOUNGE** (`/multiplayer`) and pick a disc —
-  R4 (VS Battle, split screen) or Rage/Ridge (shared car, both pads on one car,
-  or a turn-based ghost replay). Both browsers then land on `/play-net` with the
-  same `mpRole`/`mpRoom`/`mpRace`/`mpTrackIndex`/`mpCar*` plan and `game=` key
+  R4 (VS Battle, split screen) or Rage/Ridge/Revolution (shared car, both pads on
+  one car; Rage/Ridge 1994 also offer a turn-based ghost replay). Both browsers
+  then land on `/play-net` with the same
+  `mpRole`/`mpRoom`/`mpRace`/`mpTrackIndex`/`mpCar*` plan and `game=` key
   (`&mpGhost=ghost&mpTurn=…` in a ghost room); the plan comes from
-  `/mp-games.json`. Same `EJS_gameID` is enforced (R4 = 4, Rage = 5, Ridge = 6);
-  same LAN origin is strongly recommended. Self-hosted relay on TCP 3010. See the
-  **2P LAN** section above and `_server/NETPLAY-INTEGRATION.md`.
+  `/mp-games.json`. Same `EJS_gameID` is enforced (R4 = 4, Rage = 5, Ridge = 6,
+  Revolution = 7); same LAN origin is strongly recommended. Self-hosted relay on
+  TCP 3010. See the **2P LAN** section above and
+  `_server/NETPLAY-INTEGRATION.md`.
 
 ### Known QA state
 
-- `/play` boots all three discs. `_server/PLAY-QA.md` records 9 pass / 2 known
+- `/play` boots all four discs. `_server/PLAY-QA.md` records 9 pass / 2 known
   defects (pad auto-assign, mobile header clipping). Pad auto-assign was added
   to `play.js` on 2026-11-06 but is not harness-verified yet; the mobile header
   still clips. A plain-HTTP LAN origin logs **no** COOP warning (the header is
@@ -490,8 +499,8 @@ Server reference: `_server/README.md`; the manual page is
   but button-by-button mapping was not recorded.
 - The 2P path is **harness-verified in pieces plus one two-browser race**:
   - `harness-verified` multi-disc transport — `_server/mp-games-probe.mjs`,
-    16/16 checks (`_runtime/mp-games.json`): the `/mp-games.json` manifest, per-
-    disc rolls (r4 8 tracks/8 cars, rage 4/4, ridge 1/4), room/list `game`+`mode`,
+    17/17 checks (`_runtime/mp-games.json`): the `/mp-games.json` manifest, per-
+    disc rolls (r4 8 tracks/8 cars, rage 4/4, ridge 1/4, rrr 3/4), room/list `game`+`mode`,
     host-only `setgame` before the lock, guest adoption of the room's disc,
     invalid-key fallback, the unchanged R4 race shape and cleanup. No browser.
   - `harness-verified` multi-disc lounge UI — `_server/test-mp-games-ui.mjs`,
@@ -548,7 +557,7 @@ Server reference: `_server/README.md`; the manual page is
     asserted. This 40/40 is **R4-only** evidence.
   - **Rage Racer / Ridge Racer 1994 shared car** is `netplay transport;
     in-game mode unverified`: the lobby plan, the `game=` handoff and the
-    player 1 → 0 remap are covered (16/16 + 32/32, plus the 14/14 host-only
+    player 1 → 0 remap are covered (17/17 + 32/32, plus the 14/14 host-only
     remap install on the real Rage core), but no harness has driven a live
     shared-car race yet. There is no automatic macro on those discs and no
     lap/menu address is claimed for them.
@@ -628,9 +637,9 @@ node make-qr.mjs http://localhost:8080/play
 - `_server/` — Node server, EmulatorJS assets, website, music, isolated native runtime.
 - `_server/public/enter.html` + `js/enter.js` + `css/enter.css` — default R4 login shell, persistent parent audio, iframe nav, fullscreen and 2P handoff.
 - `_server/public/welcome.html` + `css/welcome.css` — **WELCOME TO RIDGE CITY** hub after ENTER.
-- `_server/public/games.html` + `css/games.css` — machine check for all three discs (`/games`).
+- `_server/public/games.html` + `css/games.css` — machine check for all four discs (`/games`).
 - `_server/public/multiplayer.html` + `js/multiplayer.js` + `css/multiplayer.css` — 2P LOUNGE: room code, DISC selector, teams, READY, race plan.
-- `_server/public/mp-games.json` — the disc manifest served at `/mp-games.json`: the single source of truth for the three discs (ids 4/5/6, mode, room prefix, macro, tracks/cars).
+- `_server/public/mp-games.json` — the disc manifest served at `/mp-games.json`: the single source of truth for the four discs (ids 4/5/6/7, mode, room prefix, macro, tracks/cars).
 - `_server/public/play.html` + `js/play.js` — browser disc deck and game (direct `/play`).
 - `_server/public/play-net.html` + `js/play-net.js` — EmulatorJS netplay page, auto host/join, the host VS Battle macro, the shared-car remap, the Rage/Ridge ghost tape engine (Route A) and the live-ghost stub + one-word RAM patch (Route B, `mpLiveGhost=1`).
 - `_server/public/mmo.html` + `js/mmo-client.js`, `js/mmo-ui.js`, `js/mmo-lfg.js`, `js/mmo-spectate.js`, `js/mmo-hud.js` + `css/mmo*.css` — **Race Day** page (`/race-day`), LFG queue, spectate board and the `/play` in-race HUD.
@@ -648,6 +657,8 @@ node make-qr.mjs http://localhost:8080/play
 - `disc/` — user-supplied CUE/BIN/CHD, served at `/rom/`.
 - `_server/README.md` — full setup, controls, BIOS/ROM, netplay and troubleshooting.
 - `NATIVE-RECOMP-SETUP.md` — native Windows install and controller notes.
+- `RR4-REMIX-LINUX.md` — standalone Linux install of the native **RR4 Remix**
+  PC port (portable Wine, VKD3D-Proton, DXVK), separate from the cabinet.
 - `REA-ANALYSIS.md` — REA reverse-engineering evidence for the native runtime.
 - `docs/pages/engineering/rea.mdx` — the readable REA write-up.
 - `AGENTS.md` — the documentation and verification rules.

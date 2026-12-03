@@ -1,0 +1,111 @@
+---
+title: Ridge Racer Revolution
+description: The 1996 PlayStation sequel to the original Ridge Racer — three courses plus reverse extras, 20 CD tracks and a 19-track soundtrack in the cabinet.
+---
+
+<dl className="rr-spec">
+  <div><dt>Release</dt><dd>1995 (JP) · 1996 (US/EU) on PlayStation</dd></div>
+  <div><dt>Developer</dt><dd>Namco</dd></div>
+  <div><dt>Platform</dt><dd>PlayStation</dd></div>
+  <div><dt>USA serial</dt><dd>SLUS-00214</dd></div>
+  <div><dt>Players</dt><dd>1 on disc · 2P link cable · lounge: shared car</dd></div>
+  <div><dt>Courses</dt><dd>3 + reverse extras (Sunset Drive, Crystal Coast Highway, EX Revolution Road)</dd></div>
+  <div><dt>Disc tracks</dt><dd>20 CD tracks (1 data + 19 audio)</dd></div>
+  <div><dt>Disc here</dt><dd>CHD 505 MB (529,522,159 bytes)</dd></div>
+  <div><dt>Game key</dt><dd><code>rrr</code> · EJS id 7</dd></div>
+  <div><dt>Status</dt><dd><span className="rr-pill">1P</span> <span className="rr-pill">shared car</span></dd></div>
+</dl>
+
+## The game
+
+*Ridge Racer Revolution* is the 1995/96 PlayStation sequel to the original
+Ridge Racer. It is built on the *Ridge Racer 2* arcade game: the same
+point-to-point sprint format, the same drift model, and a new set of courses —
+**Sunset Drive** (Novice), **Crystal Coast Highway** (Intermediate) and
+**EX Revolution Road** (Expert), plus reverse “Extra” layouts. Cars come in the
+original four plus eight unlockable machines and three special rivals
+(13th Racing, 13th Racing Kid and White Angel).
+
+What is different from the 1994 disc:
+
+- **Three courses**, not one. The layouts change substantially between the
+  Novice, Intermediate and Expert classes.
+- **The Galaga '88 mini-game** on the title screen. It unlocks the extra cars
+  and the buggy mode; the cabinet leaves it as the disc shipped it.
+- **A 19-track CDDA soundtrack** with the Ridge Racer 2 BGM set, menu jingles
+  and the winning/ending themes.
+- **2P on real hardware is link-cable**, not split-screen. The cabinet therefore
+  treats it like Rage Racer and Ridge Racer 1994 in the lounge: one shared car,
+  no split screen, manual start.
+
+## How it runs in this project
+
+| Path | What happens |
+| --- | --- |
+| `/play?game=rrr` | PCSX-Rearmed in the browser, `disc/ridge-racer-revolution.chd` |
+| `/play-net?game=rrr` | Netplay page; the guest sees the host's screen and sends pad input, not a second car |
+| `/multiplayer` | 2P LOUNGE with **Ridge Racer Revolution** in the **DISC** selector: **shared car** — one car, both pads, no split screen; LIVE only (no ghost tape) |
+| `/lobby` | Native fallback is Type 4 only |
+| Native | Not the pinned recomp target in this workspace |
+
+:::note{title="Single-player disc, shared car in the lounge"}
+The original 2P mode needs two consoles and a link cable, so the lounge runs
+Revolution as a **SHARED CAR**: pick **Ridge Racer Revolution** in the
+`/multiplayer` **DISC** selector and the server announces one of the three
+courses and one of the four original car slots. That plan is an announcement
+only — **the host still picks the course and car by hand** in the disc's own
+menus and starts a normal single-player race. The guest's pad is merged into the
+host car (`player 1 → player 0`), so both people drive the same car.
+
+Limits: **no split screen, no second car, no automatic menu macro, no ghost
+tape.** Evidence for this mode is `netplay transport; in-game mode unverified`.
+For a real two-car LAN race use **Ridge Racer Type 4**. Full detail:
+[Shared car](/multiplayer/shared-car).
+:::
+
+## Start
+
+```text
+http://<host-lan-ip>:8080/play?game=rrr
+```
+
+The first canvas can be black for several seconds while the 505 MB CHD streams
+and boots. The disc opens on the Galaga '88 mini-game / **PRESS START BUTTON**
+screen; press Start to reach the title and menus.
+
+## Disc notes
+
+| Item | Value |
+| --- | --- |
+| Archive | `Ridge Racer Revolution (USA).7z` |
+| Archive SHA-256 | `b3f242e2189108805c2f1c64f9f467a3967dcd0fa9c460547b1b8eb4ec1d6327` |
+| Serial | `SLUS-00214` (Track 01) |
+| Region | USA |
+| Media | CD-ROM, MODE2/2352 data + 19 audio tracks |
+| CHD output | `disc/ridge-racer-revolution.chd` (full, 20 tracks) |
+| CHD size | 529,522,159 bytes |
+| Logical size | 768,740,544 bytes |
+| CHD SHA-256 | `7b8e829c675faedcad2f59d9e8e429f914a8b5c0106ebd937b560cd6ee49b4ee` |
+| CHD SHA1 | `a5a87bf9383964e427e0785c84ee8a706e6e717f` |
+| Netplay image | `disc/ridge-racer-revolution-net.chd` — 488,012,927 bytes, 19 tracks (1 data + 18 audio; Name Entry and Ending CDDA removed to stay under EmulatorJS 4.3's ~500 MB single-file limit) |
+| Netplay SHA-256 | `9dbe9d7e85461f961a63726fc7d9716493963b3656eb85bb42e19a23482d36ae` |
+| Verification | `chdman verify` — raw and overall SHA1 successful on both images |
+
+The `/rom` route already serves the `disc/` folder, so no server route change
+was needed to add this game. `/play` uses the full 20-track CHD; `/play-net`
+uses the trimmed 19-track image because EmulatorJS 4.3 builds one Blob during
+download and fails above ~500 MB. The race BGM and menu themes are retained in
+the netplay image; only the Name Entry and Ending tracks are absent.
+
+## Music
+
+The 19 audio tracks are extracted into `_server/public/music/rrr/` as 192 kbps
+MP3 and added to the generated manifest, so the cabinet's soundtrack player
+follows the `rrr` disc selection. Track titles follow the game's BGM/menu set;
+the full playlist is visible in the player and at `/api/music`.
+
+## Controls
+
+Same pad/keyboard mapping as the other titles. See
+[Controls](/reference/controls). The game's own menus use **Start** to confirm
+and the D-pad to move.

@@ -93,7 +93,7 @@ counts come from the discs in the workspace. Only Type 4 carries a second car.
   <a className="rr-card" href="/docs/games/rage-racer">
     <span className="rr-tag">DISC 02 · 472 MB · 1P · 4 COURSES / 17 CD TRACKS</span>
     <h3>Rage Racer</h3>
-    <p>495,297,808 bytes. Four long courses run both ways, a garage economy, and the heaviest disc in the deck.</p>
+    <p>495,297,808 bytes. Four long courses run both ways, a garage economy, and one of the heaviest discs in the deck.</p>
     <span className="rr-go">Select machine →</span>
   </a>
   <a className="rr-card" href="/docs/games/ridge-racer-1994">
@@ -140,7 +140,7 @@ the old lobby on `/lobby` is the proven host-stream fallback.
 </div>
 
 <dl className="rr-spec">
-  <div><dt>/play boot</dt><dd>Verified on all three discs</dd></div>
+  <div><dt>/play boot</dt><dd>Verified on all four discs</dd></div>
   <div><dt>2P lounge UI</dt><dd>33/33 harness-verified · 22/22 raw /mp</dd></div>
   <div><dt>R4 2P entry</dt><dd>Both READY → automatic /play-net</dd></div>
   <div><dt>Host macro</dt><dd>6/6 harness-verified host-only</dd></div>
@@ -192,7 +192,7 @@ selector changes the soundtrack and the whole page theme. Details:
 | `/` — cabinet shell | **Working** | ENTER gate, parent audio element, only top bar; refresh always returns to ENTER |
 | `/welcome` — hub | **Working** | GAMES, 2P LOUNGE, PLAY, DOCS, LOBBY |
 | `/multiplayer` — 2P lounge | **Harness-verified** | 33/33 lounge UI + handoff; identical plan and identical `/play-net` URL in two browsers |
-| `/play` — all three discs | **Verified, QA defects** | Boot verified on R4, Rage and Ridge; pad auto-assign landed 2026-11-06 but is not harness-verified, the mobile header clips, and a plain-HTTP LAN shows no COOP error (the header is loopback/HTTPS only) |
+| `/play` — all four discs | **Verified, QA defects** | Boot verified on R4, Rage, Ridge and Revolution; pad auto-assign landed 2026-11-06 but is not harness-verified, the mobile header clips, and a plain-HTTP LAN shows no COOP error (the header is loopback/HTTPS only) |
 | `/play-net` — R4 2P | **Verified, scoped** | 21/21 checked-in netplay checks; host macro 6/6 host-only on the real disc (final frame is the race, not the menu); `harness-verified two-browser` 40/40 race with the guest driving P2 (two contexts, one host; two physical machines unverified; guest audio absent) |
 | `/lobby` — host-stream fallback | **Known good** | Native 2P split-screen + keyboard relay; host window stays foreground |
 | Native recomp — Windows | **Working** | OpenBIOS bundled; controller + keyboard |

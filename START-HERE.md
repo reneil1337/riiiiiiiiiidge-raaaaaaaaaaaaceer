@@ -1,6 +1,6 @@
 # START HERE
 
-**Three discs, one cabinet, zero video streams.** The browser runs the
+**Four discs, one cabinet, zero video streams.** The browser runs the
 PlayStation core itself; the same Node process serves the discs, BIOS,
 soundtrack and the field manual.
 
@@ -29,26 +29,28 @@ PCSX-Rearmed** — no host video stream.
 
 ![Browser disc deck with the soundtrack player bottom-left](_server/public/img/screens/browser-deck.png)
 
-Choose **Ridge Racer Type 4**, **Rage Racer**, or **Ridge Racer (1994)** in the
-GAME selector:
+Choose **Ridge Racer Type 4**, **Rage Racer**, **Ridge Racer (1994)** or
+**Ridge Racer Revolution** in the GAME selector:
 
 - Type 4 (2P VS Battle): <http://localhost:8080/play?game=r4>
 - Rage Racer (1P disc / 2P shared car in the lounge): <http://localhost:8080/play?game=rage>
 - Ridge Racer 1994 (1P disc / 2P shared car in the lounge): <http://localhost:8080/play?game=ridge>
+- Ridge Racer Revolution (1P disc / 2P shared car, live only): <http://localhost:8080/play?game=rrr>
 
 **Fallback:** <http://localhost:8080/lobby> — original lobby + host-stream
 mode.
 
-**LAN netplay (2P lounge, all three discs):** open the **2P LOUNGE** —
+**LAN netplay (2P lounge, all four discs):** open the **2P LOUNGE** —
 <http://localhost:8080/multiplayer> — on both machines (from the shell, or
 directly). Pick the disc with the **DISC** selector, create a room on one, join
 the 4-character code on the other, pick a team, both press READY. The server
 picks a course and cars from that disc's manifest and both browsers land on
 `/play-net` with the same plan and `game=` key. **R4 = real VS Battle, two cars,
-split screen**, and the host walks the menus automatically; **Rage Racer and
-Ridge Racer 1994 = shared car** — no split screen, the host starts a normal
-single-player race by hand and the guest pad is merged onto the host's car. Same
-LAN origin on both machines, relay on TCP 3010. Details: **2P LAN** in
+split screen**, and the host walks the menus automatically; **Rage Racer, Ridge
+Racer 1994 and Ridge Racer Revolution = shared car** — no split screen, the host
+starts a normal single-player race by hand and the guest pad is merged onto the
+host's car. Revolution is live only (no ghost tape). Same LAN origin on both
+machines, relay on TCP 3010. Details: **2P LAN** in
 `README.md`, <a href="/docs/multiplayer/shared-car">/docs/multiplayer/shared-car</a>
 and `_server/NETPLAY-INTEGRATION.md`.
 
@@ -65,7 +67,7 @@ simulated — no collision, no AI) and `ghost replay (sequential)` for the repla
 A **REMATCH flips the turn**. Honest limits: synthetic harness tapes, no human lap
 yet, host-only evidence, and Rage TA stays replay-only.
 
-Verification is scoped: multi-disc lounge transport 16/16, multi-disc lounge
+Verification is scoped: multi-disc lounge transport 17/17, multi-disc lounge
 UI 32/32 and the Rage shared-car host path 14/14 host-only
 (`harness-verified`), lounge UI 33/33 and raw `/mp` 22/22
 (`harness-verified`), shell fullscreen/embedded fill 30/30 (`harness-verified`),
@@ -141,7 +143,7 @@ MANUAL** (`/docs/introduction`); the shell bar adds **PLAY**, **RACE DAY**,
 **DOCS** and **LOBBY** (`/lobby`). No game starts until you choose START. The
 soundtrack keeps playing
 while every view loads inside the shell, and the GAME selector changes the page
-theme and playlist (`r4` / `rage` / `ridge`). Every refresh returns to ENTER, and
+theme and playlist (`r4` / `rage` / `ridge` / `rrr`). Every refresh returns to ENTER, and
 the page always starts in Type 4 mode. The old lobby is at `/lobby`.
 
 ![The soundtrack player: NOW PLAYING, You The One For Me, transport and volume](_server/public/img/screens/music-player.png)

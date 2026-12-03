@@ -9,6 +9,7 @@
 //   public/music/r4/tracks.json
 //   public/music/rage/tracks.json
 //   public/music/ridge/tracks.json
+//   public/music/rrr/tracks.json        Ridge Racer Revolution
 //   public/music/r4-xa/tracks.json      extra tracks folded into r4
 //   public/music/titles.json            optional game/track title overrides
 //
@@ -30,6 +31,7 @@ const GAMES = [
   { key: 'r4', title: 'Ridge Racer Type 4', theme: 'r4' },
   { key: 'rage', title: 'Rage Racer', theme: 'rage' },
   { key: 'ridge', title: 'Ridge Racer', theme: 'ridge' },
+  { key: 'rrr', title: 'Ridge Racer Revolution', theme: 'rrr' },
 ];
 const XA_KEY = 'r4-xa';
 const MAX_INDEX = Number.MAX_SAFE_INTEGER;

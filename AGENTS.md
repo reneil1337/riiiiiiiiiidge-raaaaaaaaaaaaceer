@@ -32,7 +32,7 @@ That means:
 | Browser arcade (`/play`) | `_server/README.md`, `docs/pages/play/browser.mdx`, `_server/PLAY-QA.md` |
 | Performance + networking numbers | `docs/pages/play/performance.mdx`, `_server/EJS-PERFORMANCE.md`, `_server/NETPLAY-INTEGRATION.md` |
 | 2P lounge + race handoff | `docs/pages/multiplayer/lounge.mdx`, `docs/pages/multiplayer/r4-2p.mdx`, `_server/README.md`, `README.md` |
-| Shared car (Rage/Ridge 2P) | `docs/pages/multiplayer/shared-car.mdx`, `_server/public/mp-games.json` |
+| Shared car (Rage/Ridge/Revolution 2P) | `docs/pages/multiplayer/shared-car.mdx`, `_server/public/mp-games.json` |
 | Ghost (Rage/Ridge) | `docs/pages/multiplayer/ghost-run.mdx`, `_runtime/ghost-research/*` |
 | Race Day MMO (`/race-day`, `WS /mmo`) | `docs/pages/multiplayer/race-day.mdx`, `_server/src/mmo.js`, `_server/README.md`, `README.md` |
 | LAN / netplay transport | `_server/NETPLAY-INTEGRATION.md`, `_server/NETPLAY-REPORT.md`, `docs/pages/multiplayer/lan.mdx` |
@@ -61,7 +61,7 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 | Netplay relay | `_server/netplay/server.js` | `:3010` (`PORT`) | Socket.IO + `/health` + `/list`; separate process |
 | Docs site | `docs/` (Zudoku 0.93.2) | `:8080/docs` | Builds to `docs/dist/docs` |
 | HTTPS listener (opt-in) | `RR4_TLS=1` in `_server/src/server.js` | `:8443` (`RR4_TLS_PORT`) | Second `node:https` listener beside `:8080`; cert from `_server/scripts/make-cert.ps1`. Missing cert logs once and leaves HTTP running |
-| Music | `_server/public/music/` + manifest | `:8080/music`, `/api/music` | 57 extracted tracks (29 R4, 16 Rage, 12 Ridge) |
+| Music | `_server/public/music/` + manifest | `:8080/music`, `/api/music` | 76 extracted tracks (29 R4, 16 Rage, 12 Ridge, 19 Revolution) |
 | Native recomp | `RidgeRacer4Recomp/`, `Play Ridge Racer 4.bat` | desktop | PSXRecomp x64, OpenBIOS |
 | Host-stream lobby | `/lobby` + `/ws` + `/stream` | `:8080` | Native window → ffmpeg → jsmpeg fallback |
 | Race Day event server | `_server/src/mmo.js` (mounted by `src/server.js`) | `:8080/mmo`, `/api/mmo/status` | `ws` `/mmo` room: seats, event clock, telemetry-derived standings, LFG; in-memory only |
@@ -72,15 +72,15 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 | --- | --- |
 | `/` | R4 cabinet **ENTER** shell (parent audio + iframe) |
 | `/welcome` | WELCOME TO RIDGE CITY hub |
-| `/games` | Machine check for the three discs |
-| `/multiplayer` | 2P LOUNGE (room, DISC selector, DRIVE `LIVE`/`GHOST` + TURN `HOST`/`GUEST`, teams, READY, race plan) for `r4`/`rage`/`ridge` |
+| `/games` | Machine check for the four discs |
+| `/multiplayer` | 2P LOUNGE (room, DISC selector, DRIVE `LIVE`/`GHOST` + TURN `HOST`/`GUEST`, teams, READY, race plan) for `r4`/`rage`/`ridge`/`rrr` |
 | `/race-day` | Race Day (50-seat mass start): grid, LFG, standings, results. `?party=CODE` invite, `?spectate=1`, `?bots=1` |
 | `/play` | Browser disc deck + game (EmulatorJS 4.2.3); `?mmo=1&event&seat&team` adds the Race Day HUD |
-| `/play-net` | Netplay page (EmulatorJS 4.3.0-pre); `mpGhost=ghost` + `mpTurn=host`/`guest` add the Rage/Ridge ghost replay engine |
+| `/play-net` | Netplay page (EmulatorJS 4.3.0-pre); `mpGhost=ghost` + `mpTurn=host`/`guest` add the Rage/Ridge ghost replay engine (Revolution is live-only) |
 | `/lobby` | Old lobby + native host-stream fallback |
 | `/music`, `/api/music` | Soundtrack player + generated manifest |
 | `/api/health`, `/api/status`, `/api/ghosts` | Health, stream state, LAN ghost list/upload |
-| `/mp-games.json` | Static disc manifest — the single source of truth for the lounge: keys `r4`/`rage`/`ridge`, ids 4/5/6, room prefixes `R4`/`RAGE`/`RIDGE`, `mode` (`versus`/`shared-car`), `macro` (`auto`/`manual`), track/car arrays (8/8, 4/4, 1/4). Served `no-cache`, read from disk by `src/server.js` |
+| `/mp-games.json` | Static disc manifest — the single source of truth for the lounge: keys `r4`/`rage`/`ridge`/`rrr`, ids 4/5/6/7, room prefixes `R4`/`RAGE`/`RIDGE`/`RRR`, `mode` (`versus`/`shared-car`), `macro` (`auto`/`manual`), track/car arrays (8/8, 4/4, 1/4, 3/4; `rrr` is `ghost:false`). Served `no-cache`, read from disk by `src/server.js` |
 | `GET /api/mmo/status` | Race Day snapshot: `ok`, `event` (`id`, `index`, `state`, `plan{trackIndex,trackName,carClass,laps}`, `bots`), `counts{seated,queued,max,connected,bots}`, `uptimeSec`, `clients`, `p50BroadcastMs`, `max`, `min`, `path` |
 | `GET /api/netplay-config` | Relay URL/port derived from the request origin (`relayUrl`, `relayPort`, `secure`, `protocol`, `sameOrigin`, `socketPath`, `gameIds`). The relay fold-in is **not** done: `play-net.js` still hardcodes `:3010` |
 | `/qr.svg`, `/rom/*`, `/bios/*`, `/ghosts/*` | QR, disc images (Range), BIOS, ghost clips |
@@ -96,6 +96,8 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 | `disc/r4.chd` | 357,817,282 | Ridge Racer Type 4 USA, `SLUS-00797`; 2P title |
 | `disc/rage-racer.chd` | 495,297,808 | Rage Racer USA, `SLUS-00403`; 4 courses, 17 CD tracks |
 | `disc/ridge-racer.chd` | 309,882,296 | Ridge Racer 1994 USA, `SCUS-94300`; 1 course, 14 CD tracks |
+| `disc/ridge-racer-revolution.chd` | 529,522,159 | Ridge Racer Revolution USA, `SLUS-00214`; 3 courses + reverse extras, 20 CD tracks (1 data + 19 audio); live shared car only |
+| `disc/ridge-racer-revolution-net.chd` | 488,012,927 | Netplay trim (19 tracks: Name Entry + Ending CDDA removed) so EmulatorJS 4.3's ~500 MB Blob limit is not hit; used by `/play-net?game=rrr` |
 | `disc/R4 - Ridge Racer Type 4 (USA).bin` | 621,421,920 | Raw fallback; sha1/md5 in `_server/game/game.toml` |
 | `_server/game/bios/openbios.bin` | ~0.5 MB | Bundled OpenBIOS; HLE fallback available |
 
@@ -126,7 +128,7 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 - The soundtrack **ducks to ~22 %** while a `/play*` view is active and restores
   the slider level afterwards (`window.RR4Shell.getState()` exposes `ducked` and
   `effectiveVolume`).
-- Theme and playlist switch together with the GAME selector (`r4`/`rage`/`ridge`)
+- Theme and playlist switch together with the GAME selector (`r4`/`rage`/`ridge`/`rrr`)
   in both the shell chrome and the iframe.
 - App HTML is `no-cache`; app scripts/styles are `no-cache` + ETag. EmulatorJS
   assets keep their long-lived policy. `?v=` queries are belt-and-braces.
@@ -147,7 +149,7 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 
 ### 5.1 `/play` — single player (EmulatorJS 4.2.3)
 
-- `/play` opens the disc deck; `?game=r4|rage|ridge` boots that disc directly,
+- `/play` opens the disc deck; `?game=r4|rage|ridge|rrr` boots that disc directly,
   `&setup=1` opens the deck preselected, `&embedded=1&threads=0` is the shell path.
 - Disc is served from `/rom` with Range + immutable cache; the page sets
   `EJS_CacheLimit = 1 GiB` (IndexedDB) so a reload is fast. Warm reuse reads the
@@ -178,7 +180,7 @@ URL in `docs/README.md`. A new route needs a test/verification step.
 
 - Host-authoritative: the host runs the PSX core and streams canvas + audio over
   WebRTC; the guest renders the stream and sends pad/keyboard input as **P2**.
-  In `shared-car` mode (Rage/Ridge) the host remaps that pad onto its own player
+  In `shared-car` mode (Rage/Ridge/Revolution) the host remaps that pad onto its own player
   `0`, so both pads drive one car.
 - Same numeric `EJS_gameID` on both sides is the hard rule (R4 = 4, Rage = 5,
   Ridge = 6). Same LAN origin is recommended; `/list` filters by game id only.
@@ -204,23 +206,23 @@ URL in `docs/README.md`. A new route needs a test/verification step.
   ?desync=1 ?draw= ?video=attached`.
 - The netplay panel is the manual path: host CREATE ROOM, guest JOIN, then the
   host opens R4's 2P mode by hand. The P2 seat is `simulateInput(1, …)`.
-- **Ghost replay (Rage/Ridge)** rides the same page: with
+- **Ghost replay (Rage/Ridge)** rides the same page (Revolution is live-only): with
   `mpGhost=ghost&mpTurn=host|guest` the host runs a turn-based Time Trial and
   replays the peer's native tape after the run. The full contract (lounge
   selectors, `/mp` messages, tape addresses, turn gate, labels, limits) is in
   §5.3.
 
-### 5.3 `/multiplayer` — 2P lounge contract (r4 / rage / ridge)
+### 5.3 `/multiplayer` — 2P lounge contract (r4 / rage / ridge / rrr)
 
 - The lounge is the **only** place that creates a race plan, and
   `_server/public/mp-games.json` (served at `/mp-games.json`, read from disk by
   `src/server.js`) is the **single source of truth** for the disc list: keys
-  `r4`/`rage`/`ridge`, numeric ids 4/5/6, room prefixes `R4`/`RAGE`/`RIDGE`,
+  `r4`/`rage`/`ridge`/`rrr`, numeric ids 4/5/6/7, room prefixes `R4`/`RAGE`/`RIDGE`/`RRR`,
   `mode` (`versus`/`shared-car`), `macro` (`auto`/`manual`), `guestPlayerIndex`,
-  `trackSelect` and the track/car arrays (r4 8/8, rage 4/4, ridge 1/4). Do not
+  `trackSelect` and the track/car arrays (r4 8/8, rage 4/4, ridge 1/4, rrr 3/4). Do not
   duplicate that list in another file, and do not roll a plan client-side too.
 - **DISC selector.** The start card has a DISC selector, default `r4`;
-  `?game=rage|ridge` preselects it and the choice persists in
+  `?game=rage|ridge|rrr` preselects it and the choice persists in
   `localStorage['rr4.mp.game']`. `create` sends
   `{type:'create', name, code, game}`.
 - **Host-only `setgame`.** Only the host may change the disc before the grid
@@ -249,11 +251,11 @@ URL in `docs/README.md`. A new route needs a test/verification step.
   /play-net?embedded=1&threads=0&mpRole=host|guest&mpRoom=<code>
             &mpRace=<raceId>&mpTrackIndex=<0..trackCount-1>
             &mpCarHost=<0..carCount-1>&mpCarGuest=<0..carCount-1>
-            &game=r4|rage|ridge[&mpGhost=ghost&mpTurn=host|guest&mpLiveGhost=1|0]
+            &game=r4|rage|ridge|rrr[&mpGhost=ghost&mpTurn=host|guest&mpLiveGhost=1|0]
   ```
 
-  `mpTrackIndex` is 0–7 for r4, 0–3 for rage and always 0 for ridge; `mpCar*`
-  is 0–7 for r4 and 0–3 for rage/ridge. `mpTurn` only travels in ghost rooms, and
+  `mpTrackIndex` is 0–7 for r4, 0–3 for rage, always 0 for ridge and 0–2 for rrr; `mpCar*`
+  is 0–7 for r4 and 0–3 for rage/ridge/rrr. `mpTurn` only travels in ghost rooms, and
   `mpGhost` is `ghost` only there: the shell's handoff always emits
   `mpGhost` (`live` for a live or R4 room), while the standalone `/multiplayer`
   page omits it outside a shared-car room. `mpLiveGhost=1` (Route B) is appended
@@ -292,11 +294,11 @@ URL in `docs/README.md`. A new route needs a test/verification step.
   `GUEST P2 LIVE` (R4 keeps `P2 LOCKED`/`GUEST P2 LOCKED` until `race-live`).
   There is no split screen, no second car and no automatic menu walk on these
   discs; the brand says `2P SHARED` (R4 stays `2P VS`).
-- **GHOST mode is turn-based on the host core (Rage/Ridge only).**
+- **GHOST mode is turn-based on the host core (Rage/Ridge only; Revolution is `ghost:false`).**
   Room fields `drive`: `live` | `ghost` (default `live`) and `turn`:
   `host` | `guest` (default `host`, only meaningful in ghost). The lounge start
-  card has a `DRIVE LIVE|GHOST` segmented control, enabled only for
-  `rage`/`ridge` (disabled with the hint `RAGE + RIDGE ONLY` on r4) and
+  card has a `DRIVE LIVE|GHOST` segmented control; GHOST is enabled only for
+  `rage`/`ridge` 1994 (disabled on `r4` and on `rrr`, which is live-only; `rrr` keeps LIVE active) and
   persisted as `localStorage['rr4.mp.drive']`; the ghost hint is
   `GHOST · TURN-BASED TIME TRIAL - THE RUN YOU FINISH BECOMES THE OTHER'S GHOST`.
   In a ghost room the card reads `DRIVE GHOST // TURN-BASED TIME TRIAL` and adds
@@ -398,10 +400,11 @@ URL in `docs/README.md`. A new route needs a test/verification step.
   `GUEST P2 SHARED` → `GUEST P2 LIVE` (shared car) and the host's stage; the
   panel's role pill mirrors the lock state and every host stage is logged there.
 - **Honest limits:** only R4 has a real two-car VS Battle. The disc plan/handoff
-  is verified on all three discs (lounge UI 32/32, `/mp` 16/16), but Rage/Ridge
+  is verified on all four discs (lounge UI 32/32, `/mp` 17/17), but Rage/Ridge/Revolution
   in-game play is **`netplay transport; in-game mode unverified`** — the
   shared-car input remap is not yet proved in a live race. Never write
-  "Rage/Ridge 2P works", and never reuse the R4 macro/race numbers for them.
+  "Rage/Ridge/Revolution 2P works", and never reuse the R4 macro/race numbers
+  for them. Revolution is live shared-car only.
   Ghost mode now has **two scoped labels**. Route A:
   **`harness-verified ghost replay (sequential, Ridge + Rage)`** (40/40 engine,
   36/36 lounge) — a post-race replay of the other seat's native tape. Route B:
@@ -560,7 +563,7 @@ npm run verify       # pages, links, app routes, redirects against :8080
   the disc notes; never round away evidence.
 - Distinguish **CD tracks** from **courses** (Rage: 4 courses / 17-track disc;
   Ridge 1994: 1 course / 14-track disc; R4 is the 2P title).
-- Scoped labels only: `boot-verified`, `harness-verified` (16/16 multi-disc `/mp`,
+- Scoped labels only: `boot-verified`, `harness-verified` (17/17 multi-disc `/mp`,
   32/32 multi-disc lounge UI, 33/33 lounge UI, 22/22 raw `/mp`, 30/30 shell,
   47/47 edge headers, 12/12 `/mmo` protocol, 41/41 Race Day two-browser),
   `harness-verified host-only` (6/6 R4 macro, 14/14 Rage shared-car remap),
@@ -577,10 +580,11 @@ npm run verify       # pages, links, app routes, redirects against :8080
   two-browser run to two-machine, never promote the 550-seat load probe to
   "550 humans raced", and never promote the live ghost to a simulated car or to
   Rage Time Attack.
-- Rage Racer and Ridge Racer 1994 in the lounge are
-  **`netplay transport; in-game mode unverified`** (shared car, manual start).
-  The lobby manifest/plan/handoff is harness-verified for all three discs; that
-  is **not** an in-game 2P result for Rage/Ridge. Only R4 is
+- Rage Racer, Ridge Racer 1994 and Ridge Racer Revolution in the lounge are
+  **`netplay transport; in-game mode unverified`** (shared car, manual start;
+  Revolution is live-only).
+  The lobby manifest/plan/handoff is harness-verified for all four discs; that
+  is **not** an in-game 2P result for Rage/Ridge/Revolution. Only R4 is
   `harness-verified two-browser`.
 - **Ghost has two scoped labels.** Route A: `harness-verified ghost replay
   (sequential, Ridge + Rage)`. `test-mp-ghost-replay.mjs` 40/40 covers the tape
@@ -610,7 +614,7 @@ screenshots under `_runtime/`.
 | Suite | Command | Result | Proves |
 | --- | --- | --- | --- |
 | Lounge UI + handoff + rematch | `node test-mp-lobby-ui.mjs` | **33/33** | two browsers: ENTER → lounge → same plan/URL → rematch → second race; `/play-net` held, so no emulator boot |
-| Multi-disc lounge transport | `node mp-games-probe.mjs` | **16/16** | `/mp-games.json` shape, per-disc rolls (r4 8/8, rage 4/4, ridge 1/4), room/list `game`+`mode`, host-only `setgame` before the lock, guest adoption, invalid-key fallback, unchanged R4 race shape, cleanup (`_runtime/mp-games.json`) |
+| Multi-disc lounge transport | `node mp-games-probe.mjs` | **17/17** | `/mp-games.json` shape, per-disc rolls (r4 8/8, rage 4/4, ridge 1/4, rrr 3/4), room/list `game`+`mode`, host-only `setgame` before the lock, guest adoption, invalid-key fallback, unchanged R4 race shape, cleanup (`_runtime/mp-games.json`) |
 | Multi-disc lounge UI + handoff | `node test-mp-games-ui.mjs` | **32/32** | two browsers: RAGE and RIDGE select/create/join/host `setgame`/READY/GO, both handoffs carry `game=`, shared-car overlay with one car line, R4 regression, `?game=` deep link, 390×844 overflow (`_runtime/mp-games-ui.json` + `mp-games-*.png`); `/play-net` held, so no emulator boot and no Rage/Ridge in-game proof |
 | Rage shared-car host path | `node test-mp-shared-car.mjs` | **14/14** | **host-only, one browser, no guest**: real Rage core boots, `mode=shared-car`/`macro=manual`, plan clamps to 4 courses/4 car slots, room `RAGE-TEST`, brand `2P SHARED`, `mpRun()` = `macro:manual` (no R4 stages), `player 1 → 0` remap installs and counts a press; no live drive (`_runtime/mp-shared-car.json`) |
 | Ghost replay engine | `node test-mp-ghost-replay.mjs` | **40/40** | Ridge: a 161×40 synthetic tape staged in a zeroed BSS run with the applier pointer `0x80080434` repointed, the built-in replay reached (8→9), the live car pose equal to the tape on every sampled frame (53–54 exact samples over 27 distinct playback frames) and 322/322 peer samples, and a mirrored peer tape changing the rendered frame; Rage: real TA run captured, scene-12 finish arm → scene 17 with no scene poke, 107/107 pose samples, mirrored-tape frame change; turn gate both ways, IndexedDB round trip, `mpGhost=live`/R4/guest paths off (`_runtime/mp-ghost-replay.json` + `mp-ghost-*.png`); synthetic tapes, host-only |
@@ -697,7 +701,7 @@ Before calling a change done:
 - [ ] Lounge/handoff/macro change → `node verify-mp.mjs` passes (add `--full` for
       the race).
 - [ ] Multi-disc lounge change (`mp-games.json`, the DISC selector, `setgame`,
-      handoff `game=`, shared-car remap) → `node mp-games-probe.mjs` (16/16),
+      handoff `game=`, shared-car remap) → `node mp-games-probe.mjs` (17/17),
       `node test-mp-games-ui.mjs` (32/32) and `node test-mp-shared-car.mjs`
       (14/14, host-only), plus the R4 regression
       `node mp-ws-probe.mjs` (22/22) and `node test-mp-lobby-ui.mjs` (33/33).
@@ -757,7 +761,7 @@ _server/                       Express app, EmulatorJS, netplay relay, music
   public/games.html            machine check (/games)
   public/multiplayer.html      2P LOUNGE (/multiplayer)
   public/js/multiplayer.js     room code, DISC selector, teams, READY, race plan UI, rematch
-  public/mp-games.json         disc manifest (single source of truth: ids 4/5/6, mode, macro, tracks/cars)
+  public/mp-games.json         disc manifest (single source of truth: ids 4/5/6/7, mode, macro, tracks/cars)
   public/play.html             browser disc deck + game (EJS 4.2.3)
   public/play-net.html         netplay page (EJS 4.3.0-pre)
   public/js/play-net.js        auto host/join, macro, guest gate, chips, rematch,
@@ -779,7 +783,7 @@ _server/                       Express app, EmulatorJS, netplay relay, music
   test-mp-lobby-ui.mjs         lounge UI + rematch evidence (33/33)
   mp-macro-test.mjs            host-only R4 macro evidence (6/6)
   test-mp-race-e2e.mjs         two-browser race evidence (40/40)
-  mp-games-probe.mjs           multi-disc /mp + manifest evidence (16/16)
+  mp-games-probe.mjs           multi-disc /mp + manifest evidence (17/17)
   test-mp-games-ui.mjs         multi-disc lounge UI + handoff evidence (32/32)
   test-mp-shared-car.mjs       Rage shared-car host: manual stage + remap install (14/14)
   test-mp-ghost-replay.mjs     ghost replay (sequential): native tape capture/swap,
@@ -801,7 +805,7 @@ _server/                       Express app, EmulatorJS, netplay relay, music
 docs/                          Zudoku manual (built to docs/dist/docs)
   pages/play/performance.mdx   measured fps/latency/transport table + limits
   pages/multiplayer/race-day.mdx  Race Day product, protocol, telemetry contract
-  pages/multiplayer/shared-car.mdx  Rage/Ridge shared-car 2P (limits, how to start)
+  pages/multiplayer/shared-car.mdx  Rage/Ridge/Revolution shared-car 2P (limits, how to start)
   pages/multiplayer/ghost-run.mdx   ghost for Rage/Ridge: live ghost (Route B,
                                     Ridge race + Rage GP) and replay (Route A)
   scripts/verify.mjs           build/links/routes/redirects verifier

@@ -126,7 +126,7 @@ body {
 
 .ggrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -156,6 +156,7 @@ body {
 .gcard--r4 { --card-accent: #e10600; }
 .gcard--rage { --card-accent: #ff9a2e; }
 .gcard--ridge { --card-accent: #ff6f61; }
+.gcard--rrr { --card-accent: #a78bfa; }
 
 .gtag {
   color: var(--card-accent);
@@ -275,6 +276,7 @@ body {
 
 .gcard--rage .gbtn--primary { color: #181006; }
 .gcard--ridge .gbtn--primary { color: #06202b; }
+.gcard--rrr .gbtn--primary { color: #1b1233; }
 
 .glink {
   margin-left: auto;
@@ -303,7 +305,6 @@ body {
 
 @media (max-width: 980px) {
   .ggrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gcard:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {

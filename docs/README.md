@@ -392,6 +392,7 @@ Open and check:
 - <http://localhost:8080/docs/introduction>
 - <http://localhost:8080/docs/start/quickstart>
 - <http://localhost:8080/docs/games/ridge-racer-type-4>
+- <http://localhost:8080/docs/games/ridge-racer-revolution>
 - <http://localhost:8080/docs/play/browser>
 - <http://localhost:8080/docs/play/performance>
 - <http://localhost:8080/docs/play/music>

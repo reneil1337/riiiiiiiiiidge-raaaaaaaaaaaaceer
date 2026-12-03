@@ -706,7 +706,7 @@
     // Disc keys the cabinet can boot. The music manifest decides the theme and
     // playlist, but the netplay handoff must carry the room's disc even if that
     // manifest failed to load - falling back to r4 would boot the wrong disc.
-    const DISC_KEYS = ['r4', 'rage', 'ridge'];
+    const DISC_KEYS = ['r4', 'rage', 'ridge', 'rrr'];
     const discKey = (key, fallback) => {
       const k = String(key || '').toLowerCase();
       return DISC_KEYS.includes(k) ? k : fallback;

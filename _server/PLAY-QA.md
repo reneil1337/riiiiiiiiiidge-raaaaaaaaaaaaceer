@@ -9,6 +9,13 @@
 **Method:** read-only; no app files were edited. Harness: `_server/test-play-qa.mjs`. Raw data: `_runtime/play-qa-result.json`.
 
 > The app changed while QA was running (CHD switch, Rage Racer ROM installed, sound gate + fullscreen added). The results below are from the final run against the stable version listed above. `r4.chd` (341 MiB) is now the active asset; the 621 MB raw BIN is the fallback, so cache was verified for the active CHD rather than the fallback.
+>
+> **2026-12-03 addendum — Ridge Racer Revolution (`rrr`):** `/play?game=rrr`
+> booted in Brave headless from `disc/ridge-racer-revolution.chd` (505 MB,
+> 529,522,159 bytes) to the Galaga '88 **PRESS START BUTTON** screen, 3.4 s,
+> 0 page errors, ROM 206 then 200. `/play-net?game=rrr` booted from the 466 MB
+> trim `disc/ridge-racer-revolution-net.chd` in 2.8 s with 0 page errors. The
+> 2026-11-04 matrix below still covers only the three original discs.
 
 ---
 

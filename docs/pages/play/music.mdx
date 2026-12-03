@@ -3,7 +3,7 @@ title: Music player
 description: The ENTER gate, R4 intro theme, per-game playlists and the soundtrack server.
 ---
 
-The browser app has a soundtrack player built around the three discs. It starts
+The browser app has a soundtrack player built around the four discs. It starts
 with a deliberate **ENTER THE CABINET** gate: the first click is the browser
 gesture that unlocks audio, then the player starts the Ridge Racer Type 4 intro
 song **"You The One For Me"** and continues through the active game's playlist.
@@ -12,7 +12,7 @@ song **"You The One For Me"** and continues through the active game's playlist.
 
 <div className="rr-route"><b>ENTER gate</b>  (one click = audio permission)
    └─ R4 intro: "You The One For Me"
-        └─ active game playlist  (r4 / rage / ridge)
+        └─ active game playlist  (r4 / rage / ridge / rrr)
              ├─ track ends → next track
              └─ GAME selector changes → new playlist + new theme</div>
 
@@ -54,6 +54,7 @@ core. The same `embedded=1` flag rides on the `/play-net?…mp*` race handoff.
 | Intro ends | The active game's playlist, in order (R4 continues with the rest of the R4 list) |
 | GAME → **Rage Racer** | Rage Racer playlist; the page switches to the Rage theme |
 | GAME → **Ridge Racer 1994** | Ridge Racer playlist; the page switches to the 1994 arcade theme |
+| GAME → **Ridge Racer Revolution** | Revolution playlist (19 CDDA tracks); the page switches to the Revolution theme |
 | GAME → **Type 4** | R4 playlist again, starting at the intro |
 | **SKIP AUDIO** | Gate closes without playing; the compact player is still available |
 
@@ -74,6 +75,7 @@ the un-ducked level; the player API exposes `ducked` and `effectiveVolume` on
 | Ridge Racer Type 4 | `R4.STR` intro/movie audio + 27 in-game XA cues | Intro ("You The One For Me"), 27 in-game cues, ending theme ("One More Win") |
 | Rage Racer | CD audio tracks 2–17 | 16 tracks |
 | Ridge Racer 1994 | CD audio tracks 2–13 | 12 tracks (the final CD track is silent) |
+| Ridge Racer Revolution | CD audio tracks 2–20 | 19 tracks (title jingle, BGM, menu/win/ending themes) |
 
 Audio is extracted from the user's own discs into
 `_server/public/music/<game>/` as 192 kbps MP3, normalized to about −16 LUFS.

@@ -1,6 +1,6 @@
 /* Multi-disc 2P lobby probe — raw WebSocket evidence for the /mp `game` contract.
  *
- * Proves the three-disc manifest and the head-to-head lobby protocol without a
+ * Proves the four-disc manifest and the head-to-head lobby protocol without a
  * browser and without booting any emulator:
  *   GET /mp-games.json shape, per-game track/car rolls, room `game`/`mode`,
  *   guest adoption of the room's disc, host-only `setgame`, invalid-key
@@ -59,6 +59,8 @@ const R4_TRACKS = ['Helter Skelter', 'Wonderhill', 'Edge of the Earth', 'Out of 
 const R4_CARS = ['D1', 'D2', 'D3', 'D4', 'G1', 'G2', 'G3', 'G4'];
 const RAGE_TRACKS = ['Mythical Coast', 'Over Pass City', 'Lakeside Gate', 'The Extreme Oval'];
 const RIDGE_TRACK = 'Seaside Route 765';
+const RRR_TRACKS = ['Sunset Drive', 'Crystal Coast Highway', 'EX Revolution Road'];
+const RRR_CARS = ['F/A Racing', 'RT Ryukyu', 'RT Yellow Solvalou', 'RT Blue Solvalou'];
 
 const checks = [];
 const infos = [];
@@ -349,7 +351,7 @@ try {
   };
   check('01-manifest/endpoint',
     res.status === 200 && manifest.defaultGame === 'r4'
-      && JSON.stringify(gameKeys) === JSON.stringify(['r4', 'rage', 'ridge']),
+      && JSON.stringify(gameKeys) === JSON.stringify(['r4', 'rage', 'ridge', 'rrr']),
     `HTTP ${res.status} defaultGame=${manifest.defaultGame} keys=${gameKeys.join(',')}`);
 
   for (const key of gameKeys) {
@@ -375,6 +377,7 @@ try {
   const r4 = evidence.perGame.r4 || {};
   const rage = evidence.perGame.rage || {};
   const ridge = evidence.perGame.ridge || {};
+  const rrr = evidence.perGame.rrr || {};
   check('02-manifest/game-data',
     JSON.stringify(r4.tracks) === JSON.stringify(R4_TRACKS)
       && JSON.stringify(r4.cars) === JSON.stringify(R4_CARS)
@@ -382,8 +385,11 @@ try {
       && rage.trackCount === 4 && rage.carCount === 4
       && JSON.stringify(rage.tracks) === JSON.stringify(RAGE_TRACKS)
       && ridge.trackCount === 1 && ridge.carCount === 4
-      && (ridge.tracks || [])[0] === RIDGE_TRACK,
-    `r4 ${r4.trackCount}t/${r4.carCount}c, rage ${rage.trackCount}t/${rage.carCount}c, ridge ${ridge.trackCount}t/${ridge.carCount}c`);
+      && (ridge.tracks || [])[0] === RIDGE_TRACK
+      && rrr.trackCount === 3 && rrr.carCount === 4
+      && JSON.stringify(rrr.tracks) === JSON.stringify(RRR_TRACKS)
+      && JSON.stringify(rrr.cars) === JSON.stringify(RRR_CARS),
+    `r4 ${r4.trackCount}t/${r4.carCount}c, rage ${rage.trackCount}t/${rage.carCount}c, ridge ${ridge.trackCount}t/${ridge.carCount}c, rrr ${rrr.trackCount}t/${rrr.carCount}c`);
 
   host = await connectPeer('host');
   guest = await connectPeer('guest');
@@ -557,6 +563,28 @@ try {
       && (hostRaceC.cars || []).every((c) => ['Solvalou', 'Mappy', 'Bosconian', 'Nebulasray'].includes(String(c.car)))
       && planKey(hostRaceC) === planKey(raceC.guestRace),
     `game=${hostRaceC.game} track=${hostRaceC.track}/${hostRaceC.trackIndex} trackCount=${hostRaceC.trackCount} cars=${(hostRaceC.cars || []).map((c) => c.car).join(',')}`);
+  await teardown();
+
+  // ---- scenario C2: Ridge Racer Revolution roll -------------------------
+  evidence.rooms.rrr = randomCode();
+  const C2 = await createRoom(evidence.rooms.rrr, 'rrr');
+  await joinRoom(C2.code);
+  const raceC2 = await bothReady();
+  const hostRaceC2 = raceC2.hostRace;
+  evidence.plans.rrr = {
+    code: hostRaceC2.code, raceId: hostRaceC2.raceId, game: hostRaceC2.game, mode: hostRaceC2.mode,
+    guestPlayerIndex: hostRaceC2.guestPlayerIndex, track: hostRaceC2.track,
+    trackIndex: hostRaceC2.trackIndex, trackCount: hostRaceC2.trackCount,
+    carCount: hostRaceC2.carCount, trackSelection: hostRaceC2.trackSelection,
+    cars: hostRaceC2.cars,
+  };
+  check('06b-race/rrr',
+    hostRaceC2.game === 'rrr' && hostRaceC2.mode === 'shared-car'
+      && hostRaceC2.trackCount === 3 && hostRaceC2.trackIndex >= 0 && hostRaceC2.trackIndex < 3
+      && RRR_TRACKS.includes(hostRaceC2.track) && hostRaceC2.carCount === 4
+      && (hostRaceC2.cars || []).every((c) => RRR_CARS.includes(String(c.car)))
+      && planKey(hostRaceC2) === planKey(raceC2.guestRace),
+    `game=${hostRaceC2.game} track=${hostRaceC2.track}/${hostRaceC2.trackIndex} trackCount=${hostRaceC2.trackCount} cars=${(hostRaceC2.cars || []).map((c) => c.car).join(',')}`);
   await teardown();
 
   // ---- 07: invalid create game falls back to r4 -------------------------

@@ -90,6 +90,34 @@
         { "index": 3, "name": "Nebulasray" }
       ],
       "note": "Ridge Racer 1994 is single-player on disc; the guest pad is merged into the host car."
+    },
+    "rrr": {
+      "key": "rrr",
+      "id": 7,
+      "name": "Ridge Racer Revolution",
+      "short": "RRR",
+      "roomPrefix": "RRR",
+      "mode": "shared-car",
+      "modeLabel": "SHARED CAR",
+      "seatsLabel": "One car - both pads drive it",
+      "guestPlayerIndex": 0,
+      "macro": "manual",
+      "macroVerified": false,
+      "trackSelect": "manual",
+      "ghost": false,
+      "evidence": "netplay transport; in-game mode unverified",
+      "tracks": [
+        { "index": 0, "name": "Sunset Drive" },
+        { "index": 1, "name": "Crystal Coast Highway" },
+        { "index": 2, "name": "EX Revolution Road" }
+      ],
+      "cars": [
+        { "index": 0, "name": "F/A Racing" },
+        { "index": 1, "name": "RT Ryukyu" },
+        { "index": 2, "name": "RT Yellow Solvalou" },
+        { "index": 3, "name": "RT Blue Solvalou" }
+      ],
+      "note": "Ridge Racer Revolution is single-player on disc (2P is link-cable only); the guest pad is merged into the host car. Live shared car only - no ghost tape."
     }
   }
 }

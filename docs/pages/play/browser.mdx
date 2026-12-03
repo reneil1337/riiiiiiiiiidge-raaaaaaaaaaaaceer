@@ -122,15 +122,15 @@ keyboard and touch all work. Remapping lives in the EmulatorJS control settings.
 Two pads on one browser are possible; for LAN 2P use the
 [2P lounge](/multiplayer/lounge) (or the manual [R4 2P](/multiplayer/r4-2p) panel).
 
-The lounge covers all three discs since the **DISC** selector landed. Ridge Racer
+The lounge covers all four discs since the **DISC** selector landed. Ridge Racer
 Type 4 is the **VS Battle** disc — two cars, split screen, a server-rolled course
-and an automatic host menu macro. Rage Racer and Ridge Racer 1994 are
-single-player discs and run as a **[shared car](/multiplayer/shared-car)**: the
-host starts a normal single-player race by hand and the guest's pad is merged into
-the host car, so both people drive one car — no split screen, no second car, no
-macro. The transport is the same in both cases (host-authoritative WebRTC stream,
+and an automatic host menu macro. Rage Racer, Ridge Racer 1994 and Ridge Racer
+Revolution are single-player discs and run as a
+**[shared car](/multiplayer/shared-car)**: the host starts a normal single-player
+race by hand and the guest's pad is merged into the host car, so both people drive
+one car — no split screen, no second car, no macro. Revolution is live-only. The transport is the same in both cases (host-authoritative WebRTC stream,
 guest pad input, relay on `:3010`, same origin). `/play` itself is unchanged: it
-stays the single-player disc deck for all three discs.
+stays the single-player disc deck for all four discs.
 
 ## Fullscreen, audio, filters, quality
 
@@ -180,7 +180,7 @@ stays the single-player disc deck for all three discs.
 
 | Parameter | Effect |
 | --- | --- |
-| `?game=r4\|rage\|ridge` | select and boot the disc, skipping the deck |
+| `?game=r4\|rage\|ridge\|rrr` | select and boot the disc, skipping the deck |
 | `?setup=1` | open the disc deck; combined with `?game=` the disc is preselected |
 | `?bios=openbios\|hle` or `?bios=/bios/<file>` | BIOS choice |
 | `?threads=0` | force the non-threaded core |
@@ -202,7 +202,7 @@ the shell and its embedded `/play` are both `crossOriginIsolated=true`.
 
 ## Verify
 
-Boot is verified for all three discs. The 2026-11-04 `/play` PLAY-QA pass was
+Boot is verified for all four discs. The 2026-11-04 `/play` PLAY-QA pass was
 9 PASS / 2 FAIL — pad auto-assignment (a `play.js` workaround landed 2026-11-06,
 not harness-verified yet) and the mobile header. A plain-HTTP LAN origin logs no
 COOP error; the header is loopback/HTTPS only.
